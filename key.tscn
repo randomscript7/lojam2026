@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://b0dnh72tq1d5y"]
+
+[ext_resource type="Texture2D" uid="uid://bxt8b52oxt137" path="res://assets/layers/spr_key.png" id="1_eg3k7"]
+[ext_resource type="Script" uid="uid://cxb2assmxl1tj" path="res://Scipts/spr_key.gd" id="2_se02u"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_ddcis"]
+radius = 21.0
+height = 164.0
+
+[node name="Key" type="Area2D" unique_id=1332301967]
+script = ExtResource("2_se02u")
+
+[node name="SprKey" type="Sprite2D" parent="." unique_id=642368806]
+position = Vector2(-6, -73)
+texture = ExtResource("1_eg3k7")
+
+[node name="Key_collision" type="CollisionShape2D" parent="." unique_id=1428742650]
+position = Vector2(-7.999996, 20)
+rotation = 1.584451
+shape = SubResource("CapsuleShape2D_ddcis")
