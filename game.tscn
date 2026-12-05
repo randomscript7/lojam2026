@@ -1,0 +1,187 @@
+[gd_scene format=3 uid="uid://dphuv3r3ahw5l"]
+
+[ext_resource type="Script" uid="uid://ca6f8yyh5icd" path="res://Scipts/camera_2d.gd" id="1_sagxc"]
+[ext_resource type="Texture2D" uid="uid://dfamu6u5t7tic" path="res://assets/backgrounds/bg_doorway.png" id="2_h8jt7"]
+[ext_resource type="Script" uid="uid://cf6gpwb65q5vr" path="res://Scipts/bg_cell.gd" id="3_8f6ah"]
+[ext_resource type="Texture2D" uid="uid://4ih3swuqlp6" path="res://assets/backgrounds/bg_floorboard.png" id="3_sagxc"]
+[ext_resource type="Texture2D" uid="uid://dtpsc43mdd5ld" path="res://assets/previews/scene_01_cell.png" id="3_vyw1f"]
+[ext_resource type="Texture2D" uid="uid://cmvf8gomt3n2g" path="res://assets/backgrounds/bg_plaque.png" id="4_8f6ah"]
+[ext_resource type="Texture2D" uid="uid://boc4dihqcmj2" path="res://assets/sprites/—Pngtree—vector back icon_4190818.png" id="4_cvvdq"]
+[ext_resource type="Script" uid="uid://by3qvmaflnugs" path="res://Scipts/doorway.gd" id="5_ha7wd"]
+[ext_resource type="Texture2D" uid="uid://cfnaaqmnt617j" path="res://assets/backgrounds/bg_vent.png" id="5_twwsd"]
+[ext_resource type="Script" uid="uid://0xn42iuxeeob" path="res://Scipts/bg_floor.gd" id="7_yjs1f"]
+[ext_resource type="PackedScene" uid="uid://2787ny8yydf0" path="res://Scene/fade_layer.tscn" id="9_8f6ah"]
+[ext_resource type="Script" uid="uid://8qfd4bk6yh51" path="res://Scipts/plaque.gd" id="9_vyw1f"]
+[ext_resource type="Script" uid="uid://35b1ljonlt" path="res://Scipts/vent.gd" id="11_cvvdq"]
+[ext_resource type="Texture2D" uid="uid://86mmeaaxk4t" path="res://assets/previews/scene_05_loose_floorboard.png" id="12_cvvdq"]
+[ext_resource type="AudioStream" uid="uid://7b3ud8vsvfw2" path="res://assets/Whos-Next.wav" id="14_yjs1f"]
+[ext_resource type="PackedScene" uid="uid://b0dnh72tq1d5y" path="res://Scene/key.tscn" id="15_vyw1f"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ddcis"]
+size = Vector2(143.33516, 72.12445)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_j0q0u"]
+size = Vector2(173, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5s2p1"]
+size = Vector2(38.4591, 59.486496)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_flw0u"]
+size = Vector2(48, 44)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4gnxl"]
+size = Vector2(66, 59)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fsk2e"]
+size = Vector2(52, 51)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_oqfmk"]
+size = Vector2(498, 34)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pxrp8"]
+size = Vector2(477, 41)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mkxx2"]
+size = Vector2(474, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7lvur"]
+size = Vector2(423, 20)
+
+[node name="Game" type="Node" unique_id=472820679]
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1136771081]
+z_index = 2
+offset = Vector2(5, 0)
+zoom = Vector2(1.8, 1.4)
+script = ExtResource("1_sagxc")
+
+[node name="Areas" type="Node" parent="." unique_id=1632473755]
+
+[node name="BgCell" type="Area2D" parent="Areas" unique_id=170397690]
+script = ExtResource("3_8f6ah")
+
+[node name="BgCell2" type="Sprite2D" parent="Areas/BgCell" unique_id=432362690]
+position = Vector2(11, -9)
+texture = ExtResource("3_vyw1f")
+
+[node name="CellMark" type="Marker2D" parent="Areas/BgCell" unique_id=1809106443]
+unique_name_in_owner = true
+
+[node name="Bed_collision" type="CollisionShape2D" parent="Areas/BgCell" unique_id=1138326060]
+z_index = 2
+position = Vector2(-136, 63.000008)
+rotation = -0.78186053
+shape = SubResource("RectangleShape2D_ddcis")
+
+[node name="Door_collision" type="CollisionShape2D" parent="Areas/BgCell" unique_id=500786463]
+position = Vector2(3, 220)
+shape = SubResource("RectangleShape2D_j0q0u")
+
+[node name="Vent_collision" type="CollisionShape2D" parent="Areas/BgCell" unique_id=1494358584]
+position = Vector2(182.57875, -144.049)
+rotation = 1.181057
+scale = Vector2(1.4504261, -1.1637647)
+shape = SubResource("RectangleShape2D_5s2p1")
+
+[node name="Floor_collision" type="CollisionShape2D" parent="Areas/BgCell" unique_id=1029474774]
+position = Vector2(0, 151)
+shape = SubResource("RectangleShape2D_flw0u")
+
+[node name="Plaque_collision" type="CollisionShape2D" parent="Areas/BgCell" unique_id=2140747886]
+position = Vector2(-235, -21.5)
+shape = SubResource("RectangleShape2D_4gnxl")
+
+[node name="Phone_collision" type="CollisionShape2D" parent="Areas/BgCell" unique_id=1160737764]
+position = Vector2(39, 9.5)
+shape = SubResource("RectangleShape2D_fsk2e")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="Areas/BgCell" unique_id=577078510]
+
+[node name="Arrow" type="Sprite2D" parent="Areas/BgCell" unique_id=1237163093]
+modulate = Color(1, 0, 0, 1)
+self_modulate = Color(1, 0, 0, 1)
+position = Vector2(1.9999981, 209)
+rotation = -1.5820189
+scale = Vector2(0.049227793, 0.059342336)
+texture = ExtResource("4_cvvdq")
+
+[node name="Doorway" type="Area2D" parent="Areas" unique_id=924569040]
+script = ExtResource("5_ha7wd")
+
+[node name="BgDoorway" type="Sprite2D" parent="Areas/Doorway" unique_id=1324201462]
+position = Vector2(-667, 1)
+texture = ExtResource("2_h8jt7")
+
+[node name="DoorWayMark" type="Marker2D" parent="Areas/Doorway" unique_id=695448252]
+unique_name_in_owner = true
+position = Vector2(-682, 3)
+
+[node name="Cell_moveD" type="CollisionShape2D" parent="Areas/Doorway" unique_id=516683242]
+position = Vector2(-683, 222)
+shape = SubResource("RectangleShape2D_oqfmk")
+
+[node name="Floor" type="Area2D" parent="Areas" unique_id=148531259]
+script = ExtResource("7_yjs1f")
+
+[node name="BgFloorboard" type="Sprite2D" parent="Areas/Floor" unique_id=950513409]
+position = Vector2(-668, -526)
+texture = ExtResource("3_sagxc")
+
+[node name="FloorMark" type="Marker2D" parent="Areas/Floor" unique_id=1089616361]
+unique_name_in_owner = true
+position = Vector2(-668, -526)
+
+[node name="Cell_moveF" type="CollisionShape2D" parent="Areas/Floor" unique_id=10672650]
+position = Vector2(-659.5, -308.5)
+shape = SubResource("RectangleShape2D_pxrp8")
+
+[node name="Plaque" type="Area2D" parent="Areas" unique_id=1433253899]
+script = ExtResource("9_vyw1f")
+
+[node name="BgPlaque" type="Sprite2D" parent="Areas/Plaque" unique_id=830218277]
+position = Vector2(21, -529)
+texture = ExtResource("4_8f6ah")
+
+[node name="PlaqueMark" type="Marker2D" parent="Areas/Plaque" unique_id=1262074833]
+unique_name_in_owner = true
+position = Vector2(21, -529)
+
+[node name="Cell_moveP" type="CollisionShape2D" parent="Areas/Plaque" unique_id=1914363631]
+position = Vector2(7, -300)
+shape = SubResource("RectangleShape2D_mkxx2")
+
+[node name="Vent" type="Area2D" parent="Areas" unique_id=1758254490]
+script = ExtResource("11_cvvdq")
+
+[node name="BgVent" type="Sprite2D" parent="Areas/Vent" unique_id=502302846]
+position = Vector2(769, -538)
+texture = ExtResource("5_twwsd")
+
+[node name="VentMark" type="Marker2D" parent="Areas/Vent" unique_id=1268755030]
+unique_name_in_owner = true
+position = Vector2(769, -538)
+
+[node name="Cell_moveV" type="CollisionShape2D" parent="Areas/Vent" unique_id=543958433]
+position = Vector2(772, -310)
+shape = SubResource("RectangleShape2D_7lvur")
+
+[node name="Desk_close_up" type="Area2D" parent="." unique_id=1071709073]
+
+[node name="Desk" type="Sprite2D" parent="Desk_close_up" unique_id=520366846]
+position = Vector2(769, -14.999999)
+rotation = 1.5772569
+scale = Vector2(0.7267795, 1.4245911)
+texture = ExtResource("12_cvvdq")
+
+[node name="Desk_Mark" type="Marker2D" parent="Desk_close_up" unique_id=1832722741]
+unique_name_in_owner = true
+position = Vector2(759, 3)
+
+[node name="Fade_layer" parent="." unique_id=445090916 instance=ExtResource("9_8f6ah")]
+
+[node name="Music" type="AudioStreamPlayer2D" parent="." unique_id=2062175105]
+stream = ExtResource("14_yjs1f")
+autoplay = true
+
+[node name="Key" parent="." unique_id=1332301967 instance=ExtResource("15_vyw1f")]
+position = Vector2(762, -477)
