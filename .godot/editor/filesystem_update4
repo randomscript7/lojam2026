@@ -13,3 +13,4 @@ res://Scripts/bg_cell.gd
 res://Scenes/screwdirver_icon.tscn
 res://Scripts/screwdirver.gd
 res://Scripts/use_target.gd
+res://Scripts/lives_lost.gd

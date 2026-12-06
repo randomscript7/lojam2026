@@ -1,7 +1,9 @@
-CollisionShape2D
-Sprite2D
+Marker2D
 Area2D
+CollisionShape2D
+Node
+Label
+Sprite2D
 Skeleton2D
 HBoxContainer
 CanvasLayer
-Node
