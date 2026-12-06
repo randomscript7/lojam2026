@@ -1,9 +1,10 @@
+CollisionShape2D
+Label
+ColorRect
+CanvasLayer
 Marker2D
 Area2D
-CollisionShape2D
 Node
-Label
 Sprite2D
 Skeleton2D
 HBoxContainer
-CanvasLayer

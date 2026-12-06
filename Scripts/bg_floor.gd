@@ -3,8 +3,10 @@ extends Area2D
 @export var duration := 0.0
 
 @onready var cell_mark: Marker2D = %CellMark
-@onready var cell_move_f: CollisionShape2D = $Cell_moveF
+@onready var open_floor_marker: Marker2D = %OpenFloor_Marker
 
+@onready var cell_move_f: CollisionShape2D = $Cell_moveF
+@onready var loose_board_collision: CollisionShape2D = $LooseBoardCollision
 
 func _ready() -> void :
 	input_pickable = true #tells area2d to react to the mouse on collision blocks
@@ -21,8 +23,13 @@ func _on_input_event(_viewport, event: InputEvent, shape_idx: int) -> void:
 		
 	if clicked == cell_move_f :
 		_move_camera(cell_mark)
+	elif clicked == loose_board_collision and GameState.scene_order == 0:
+		_change_scene(open_floor_marker)
 
 func _move_camera(mark: Marker2D) -> void :
 	get_tree().call_group("camera", "go_to", mark.global_position, duration)
 	#go to the tree go to camera in camera call go_to with the above paramaters
 	
+func _change_scene(mark : Marker2D) -> void :
+	GameState.scene_order += 1
+	get_tree().call_group("camera", "go_to", mark.global_position, duration)

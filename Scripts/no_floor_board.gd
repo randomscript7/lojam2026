@@ -1,26 +1,36 @@
 extends Area2D
 
-@export var item_id: String = "SprFloorBoardLoose"  
-@export var flag_name: String = "floorboard_replaced"
+@export var duration := 0.0
 
-@onready var placed_sprite: Sprite2D = $SprFloorboardLoose
+@onready var cell_mark: Marker2D = %CellMark
+@onready var open_floor_screw_less_mark: Marker2D = %OpenFloorScrewLessMark
 
-func _ready() -> void:
-	input_pickable = true
-	input_event.connect(_on_input_event)
-	placed_sprite.visible = GameState.get_flag(flag_name)
+@onready var cell_move_f: CollisionShape2D = $Cell_moveF
+@onready var get_screw_driver: CollisionShape2D = $getScrewDriver
 
-func _on_input_event(_viewport, event: InputEvent, _shape_idx: int) -> void:
+
+func _ready() -> void :
+	input_pickable = true #tells area2d to react to the mouse on collision blocks
+	input_event.connect(_on_input_event) 
+# input_event says whenever the mouse does something run on_input_event
+
+func _on_input_event(_viewport, event: InputEvent, shape_idx: int) -> void:
+	# filters the input from any mouse activity to only the left click	
 	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		return
+		
+	var owner_id: int = shape_find_owner(shape_idx)
+	var clicked: Node = shape_owner_get_owner(owner_id)
+		
+	if clicked == cell_move_f :
+		_move_camera(cell_mark)
+	elif clicked == get_screw_driver and GameState.scene_order == 1:
+		_change_scene(open_floor_screw_less_mark)
 
-	if GameState.get_flag(flag_name):
-		# board is in the hole: pick it back up
-		GameState.set_flag(flag_name, false)
-		placed_sprite.visible = false
-		GameState.add_item(item_id, placed_sprite.texture)
-	elif GameState.selected_item == item_id:
-		# hole is empty and the board is selected: place it
-		GameState.remove_item(item_id)
-		GameState.set_flag(flag_name, true)
-		placed_sprite.visible = true
+func _move_camera(mark: Marker2D) -> void :
+	get_tree().call_group("camera", "go_to", mark.global_position, duration)
+	#go to the tree go to camera in camera call go_to with the above paramaters
+	
+func _change_scene(mark : Marker2D) -> void :
+	GameState.scene_order += 1
+	get_tree().call_group("camera", "go_to", mark.global_position, duration)

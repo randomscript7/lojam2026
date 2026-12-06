@@ -4,6 +4,7 @@ extends Area2D
 
 @onready var cell_mark: Marker2D = %CellMark
 @onready var cell_move_d: CollisionShape2D = $Cell_moveD
+@onready var lock: CollisionShape2D = $Lock
 
 
 func _ready() -> void:
@@ -21,6 +22,13 @@ func _on_input_event(_viewport, event: InputEvent, shape_idx: int) -> void:
 		
 	if clicked == cell_move_d :
 		_move_camera(cell_mark)
+	if clicked == lock and GameState.key_equipped:
+		var screen = get_tree().get_first_node_in_group("text_screen")
+		if screen:
+			await screen.show_text("You've done it \n you can bring him to justice", 1.0)
+			await screen.show_text("You can \n avenge us all", 1.0)
+			await screen.show_text("Not anymore")
+		
 
 func _move_camera(mark: Marker2D) -> void:
 	get_tree().call_group("camera", "go_to", mark.global_position, duration)
