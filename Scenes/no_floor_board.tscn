@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://1gpleqas73m0"]
+
+[ext_resource type="Script" uid="uid://jipolf6euvxy" path="res://Scripts/no_floor_board.gd" id="1_74ngo"]
+[ext_resource type="Texture2D" uid="uid://c87io2cm3f5ei" path="res://assets/AI-demos/sprites/spr_floorboard_loose.png" id="1_n2kdb"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ddcis"]
+size = Vector2(135, 49)
+
+[node name="FloorBoard_Replaced" type="Area2D" unique_id=824860619]
+script = ExtResource("1_74ngo")
+
+[node name="SprFloorboardLoose" type="Sprite2D" parent="." unique_id=170323646]
+position = Vector2(-1, 2)
+texture = ExtResource("1_n2kdb")
+
+[node name="No_floorboard" type="CollisionShape2D" parent="." unique_id=1105447715]
+position = Vector2(2.5, -155.5)
+shape = SubResource("RectangleShape2D_ddcis")

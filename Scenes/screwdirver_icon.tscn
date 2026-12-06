@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://ccnl14mfsjv35"]
+
+[ext_resource type="Script" uid="uid://b0ftxgqcg5qwp" path="res://Scripts/screwdirver.gd" id="1_fdajv"]
+[ext_resource type="Texture2D" uid="uid://beaad7di27rm8" path="res://assets/AI-demos/sprites/spr_screwdriver.png" id="2_2ibne"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_j0q0u"]
+size = Vector2(72, 212)
+
+[node name="Screwdirver" type="Area2D" unique_id=1969949644]
+position = Vector2(-5, 15)
+script = ExtResource("1_fdajv")
+
+[node name="SprScrewdriver" type="Sprite2D" parent="." unique_id=710688849]
+position = Vector2(6, -25)
+texture = ExtResource("2_2ibne")
+
+[node name="Screwdriver_collision" type="CollisionShape2D" parent="." unique_id=673186473]
+position = Vector2(10, -35)
+shape = SubResource("RectangleShape2D_j0q0u")

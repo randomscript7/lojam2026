@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://dip1dl1ljbkyy"]
+
+[ext_resource type="Script" uid="uid://c17tsjdrbn82s" path="res://Scripts/inventory_layer.gd" id="1_1y5af"]
+
+[node name="Inventory_Layer" type="CanvasLayer" unique_id=2114678969]
+script = ExtResource("1_1y5af")
+
+[node name="IconBar" type="HBoxContainer" parent="." unique_id=40942543]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0

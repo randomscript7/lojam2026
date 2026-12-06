@@ -1,0 +1,15 @@
+res://game.tscn
+res://Scenes/game.tscn
+res://Scenes/game_state.gd
+res://Scripts/loose_floorboard.gd
+res://Scenes/loose_floorboard.tscn
+res://Scripts/inventory_layer.gd
+res://Scenes/inventory_layer.tscn
+res://Scripts/game_state.gd
+res://Scripts/bg_floor.gd
+res://Scenes/no_floor_board.tscn
+res://Scripts/no_floor_board.gd
+res://Scripts/bg_cell.gd
+res://Scenes/screwdirver_icon.tscn
+res://Scripts/screwdirver.gd
+res://Scripts/use_target.gd
