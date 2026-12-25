@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://2787ny8yydf0"]
 
-[ext_resource type="Script" uid="uid://b3eep6ekgwh0y" path="res://Scripts/Fade_effect.gd" id="1_gymle"]
+[ext_resource type="Script" uid="uid://b3eep6ekgwh0y" path="res://Scripts/fade_effect.gd" id="1_gymle"]
 
 [node name="Fade_layer" type="CanvasLayer" unique_id=445090916]
 script = ExtResource("1_gymle")

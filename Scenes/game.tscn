@@ -11,20 +11,20 @@
 [ext_resource type="Texture2D" uid="uid://bnhmmp0duur8t" path="res://assets/human-final/locked-door.png" id="7_7t8sx"]
 [ext_resource type="PackedScene" uid="uid://2787ny8yydf0" path="res://Scenes/fade_layer.tscn" id="7_nb51f"]
 [ext_resource type="Texture2D" uid="uid://obxpftb2k576" path="res://assets/human-final/removed-floorboard-wo-screwdriver.png" id="8_exi56"]
-[ext_resource type="AudioStream" uid="uid://bd46apwglw3cr" path="res://assets/Whos-Next.wav" id="8_nnt18"]
+[ext_resource type="AudioStream" uid="uid://dr4o7v7cq51gd" path="res://assets/audio/MyTurn.wav" id="8_nnt18"]
 [ext_resource type="Texture2D" uid="uid://bbcugs84d6ajf" path="res://assets/human-final/loose-floorboard.png" id="9_mg4q0"]
 [ext_resource type="Script" uid="uid://jipolf6euvxy" path="res://Scripts/no_floor_board.gd" id="10_22asu"]
-[ext_resource type="Texture2D" uid="uid://cv683xnose1j8" path="res://assets/human-final/removed-floorboard-w-screwdriver-1.png.png" id="10_vm72l"]
+[ext_resource type="Texture2D" uid="uid://cv683xnose1j8" path="res://assets/human-final/removed-floorboard-w-screwdriver.png" id="10_vm72l"]
 [ext_resource type="Texture2D" uid="uid://bccioe0hoodqp" path="res://assets/human-final/souls-lost.png" id="12_22asu"]
 [ext_resource type="Script" uid="uid://r7wqyfaj8t5l" path="res://Scripts/open_floor_screw_less.gd" id="12_fkdbe"]
-[ext_resource type="Texture2D" uid="uid://c7g7s22el4lc1" path="res://assets/human-final/Vent.png" id="14_fkdbe"]
+[ext_resource type="Texture2D" uid="uid://c7g7s22el4lc1" path="res://assets/human-final/vent.png" id="14_fkdbe"]
 [ext_resource type="PackedScene" uid="uid://dip1dl1ljbkyy" path="res://Scenes/inventory_layer.tscn" id="15_nnt18"]
-[ext_resource type="Texture2D" uid="uid://daf8diqx5g4er" path="res://assets/human-final/Vent_open.png" id="16_81klo"]
-[ext_resource type="Texture2D" uid="uid://cnxpp0y3c0cr3" path="res://assets/human-final/Vent_open_keyless.png" id="17_tgy6u"]
-[ext_resource type="Script" uid="uid://be2e8rsk64ypy" path="res://Scripts/Open_vent.gd" id="18_22asu"]
+[ext_resource type="Texture2D" uid="uid://daf8diqx5g4er" path="res://assets/human-final/vent-open.png" id="16_81klo"]
+[ext_resource type="Texture2D" uid="uid://cnxpp0y3c0cr3" path="res://assets/human-final/vent-open-keyless.png" id="17_tgy6u"]
+[ext_resource type="Script" uid="uid://be2e8rsk64ypy" path="res://Scripts/open_vent.gd" id="18_22asu"]
 [ext_resource type="Texture2D" uid="uid://bxf2kpeg0k3vl" path="res://assets/human-final/cell2.png" id="18_85qyi"]
-[ext_resource type="Texture2D" uid="uid://dlsjq47y54ixu" path="res://assets/human-final/silouette-door.png" id="19_7t8sx"]
-[ext_resource type="Script" uid="uid://bslm20jdhoagq" path="res://Scripts/Open_vent_Keyless.gd" id="20_fkdbe"]
+[ext_resource type="Texture2D" uid="uid://dlsjq47y54ixu" path="res://assets/human-final/silhouette-door.png" id="19_7t8sx"]
+[ext_resource type="Script" uid="uid://bslm20jdhoagq" path="res://Scripts/open_vent_keyless.gd" id="20_fkdbe"]
 [ext_resource type="PackedScene" uid="uid://dsfvbhkiea5j6" path="res://Scenes/warning.tscn" id="24_fkdbe"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ddcis"]
@@ -318,8 +318,7 @@ position = Vector2(-1482, 40)
 
 [node name="Fade_layer" parent="Invisible_assets" unique_id=445090916 instance=ExtResource("7_nb51f")]
 
-[node name="Music" type="AudioStreamPlayer2D" parent="Invisible_assets" unique_id=2062175105]
-position = Vector2(0, 2)
+[node name="Music" type="AudioStreamPlayer" parent="Invisible_assets" unique_id=2062175105]
 stream = ExtResource("8_nnt18")
 autoplay = true
 
