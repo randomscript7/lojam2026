@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://daf8diqx5g4er"
-path="res://.godot/imported/Vent_open.png-6f7a85066b5219eb4b160e2b8ce1cd99.ctex"
+path="res://.godot/imported/vent-open.png-add35ca77572986e7ab2f46227e5965d.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/human-final/vent-open.png"
-dest_files=["res://.godot/imported/Vent_open.png-6f7a85066b5219eb4b160e2b8ce1cd99.ctex"]
+dest_files=["res://.godot/imported/vent-open.png-add35ca77572986e7ab2f46227e5965d.ctex"]
 
 [params]
 

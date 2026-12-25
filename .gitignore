@@ -1,6 +1,9 @@
 # Godot 4+ specific ignores
 .godot/
 
+# Local AI editor tooling (do not ship in Unified)
+addons/godot_ai/
+
 # Godot-specific ignores
 *.translation
 
