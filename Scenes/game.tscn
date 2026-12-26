@@ -1,8 +1,9 @@
 [gd_scene format=3 uid="uid://dphuv3r3ahw5l"]
 
+[ext_resource type="Script" path="res://Scripts/game_controller.gd" id="1_ctrl"]
 [ext_resource type="Script" uid="uid://cqvp3vwxlfuom" path="res://Scripts/lives_lost.gd" id="1_7nbq1"]
 [ext_resource type="Script" uid="uid://ca6f8yyh5icd" path="res://Scripts/camera_2d.gd" id="1_h4fw4"]
-[ext_resource type="FontFile" uid="uid://f3r1geq5okr3" path="res://assets/fonts/Bad_Script/BadScript-Regular.ttf" id="2_exi56"]
+[ext_resource type="FontFile" path="res://assets/fonts/Pixelta.ttf" id="2_pixelta"]
 [ext_resource type="Script" uid="uid://cf6gpwb65q5vr" path="res://Scripts/bg_cell.gd" id="2_ldgsr"]
 [ext_resource type="Script" uid="uid://by3qvmaflnugs" path="res://Scripts/doorway.gd" id="3_o5yvi"]
 [ext_resource type="Script" uid="uid://0xn42iuxeeob" path="res://Scripts/bg_floor.gd" id="4_rku1e"]
@@ -15,7 +16,7 @@
 [ext_resource type="Texture2D" uid="uid://bbcugs84d6ajf" path="res://assets/human-final/loose-floorboard.png" id="9_mg4q0"]
 [ext_resource type="Script" uid="uid://jipolf6euvxy" path="res://Scripts/no_floor_board.gd" id="10_22asu"]
 [ext_resource type="Texture2D" uid="uid://cv683xnose1j8" path="res://assets/human-final/removed-floorboard-w-screwdriver.png" id="10_vm72l"]
-[ext_resource type="Texture2D" uid="uid://bccioe0hoodqp" path="res://assets/human-final/souls-lost.png" id="12_22asu"]
+[ext_resource type="Texture2D" uid="uid://b7aoai5vcomyx" path="res://assets/human-final/SoulsLost2.png" id="12_souls2"]
 [ext_resource type="Script" uid="uid://r7wqyfaj8t5l" path="res://Scripts/open_floor_screw_less.gd" id="12_fkdbe"]
 [ext_resource type="Texture2D" uid="uid://c7g7s22el4lc1" path="res://assets/human-final/vent.png" id="14_fkdbe"]
 [ext_resource type="PackedScene" uid="uid://dip1dl1ljbkyy" path="res://Scenes/inventory_layer.tscn" id="15_nnt18"]
@@ -26,6 +27,8 @@
 [ext_resource type="Texture2D" uid="uid://dlsjq47y54ixu" path="res://assets/human-final/silhouette-door.png" id="19_7t8sx"]
 [ext_resource type="Script" uid="uid://bslm20jdhoagq" path="res://Scripts/open_vent_keyless.gd" id="20_fkdbe"]
 [ext_resource type="PackedScene" uid="uid://dsfvbhkiea5j6" path="res://Scenes/warning.tscn" id="24_fkdbe"]
+[ext_resource type="PackedScene" path="res://Scenes/board_ui.tscn" id="25_board"]
+[ext_resource type="PackedScene" path="res://Scenes/pause_layer.tscn" id="26_pause"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ddcis"]
 size = Vector2(143.33516, 72.12445)
@@ -46,53 +49,56 @@ size = Vector2(106, 91)
 size = Vector2(52, 58)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_oqfmk"]
-size = Vector2(498, 34)
+size = Vector2(640, 56)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5yvws"]
-size = Vector2(105.5, 88.5)
+size = Vector2(124, 104)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pxrp8"]
-size = Vector2(477, 41)
+size = Vector2(640, 56)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_x0xro"]
-size = Vector2(138, 265)
+size = Vector2(160, 270)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4xlig"]
-size = Vector2(58, 182.5)
+size = Vector2(120, 210)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_p05ho"]
-size = Vector2(399, 44.5)
+size = Vector2(640, 56)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mkxx2"]
-size = Vector2(474, 20)
+size = Vector2(640, 56)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7lvur"]
-size = Vector2(423, 59)
+size = Vector2(640, 56)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qmcpu"]
 size = Vector2(500, 309)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lg7q5"]
-size = Vector2(165, 41)
+size = Vector2(220, 90)
 
 [node name="Game" type="Node" unique_id=472820679]
+script = ExtResource("1_ctrl")
 
 [node name="Lives_lost" type="Node" parent="." unique_id=1863318942]
 script = ExtResource("1_7nbq1")
 
 [node name="Score_label" type="Label" parent="Lives_lost" unique_id=1930318015]
 z_index = 1
-offset_left = -117.999985
-offset_top = -513.0
-offset_right = 115.18729
-offset_bottom = -386.0
-rotation = -0.009301722
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_fonts/font = ExtResource("2_exi56")
-theme_override_font_sizes/font_size = 64
+offset_left = -186.0
+offset_top = -610.0
+offset_right = 222.0
+offset_bottom = -396.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_pixelta")
+theme_override_font_sizes/font_size = 84
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1136771081]
 z_index = 2
+position = Vector2(0, -530)
 offset = Vector2(5, 0)
 zoom = Vector2(1.8, 1.4)
 script = ExtResource("1_h4fw4")
@@ -107,13 +113,6 @@ z_index = -1
 position = Vector2(11, -1.9999999)
 scale = Vector2(5.109375, 3.6171875)
 texture = ExtResource("18_85qyi")
-
-[node name="Arrow" type="Sprite2D" parent="Areas/BgCell" unique_id=1237163093]
-modulate = Color(1, 0, 0, 1)
-self_modulate = Color(1, 0, 0, 1)
-position = Vector2(1.9999981, 209.00002)
-rotation = -1.5820189
-scale = Vector2(0.049227796, 0.05934234)
 
 [node name="CellMark" type="Marker2D" parent="Areas/BgCell" unique_id=1809106443 groups=["CellMark"]]
 unique_name_in_owner = true
@@ -151,8 +150,8 @@ script = ExtResource("3_o5yvi")
 
 [node name="LockedDoor" type="Sprite2D" parent="Areas/Doorway" unique_id=426586006]
 z_index = -1
-position = Vector2(-702, 4.5000362)
-scale = Vector2(4.640625, 3.7734373)
+position = Vector2(-677, 3)
+scale = Vector2(5.05, 3.77)
 texture = ExtResource("7_7t8sx")
 
 [node name="DoorWayMark" type="Marker2D" parent="Areas/Doorway" unique_id=695448252]
@@ -160,11 +159,11 @@ unique_name_in_owner = true
 position = Vector2(-682, 3)
 
 [node name="Cell_moveD" type="CollisionShape2D" parent="Areas/Doorway" unique_id=516683242]
-position = Vector2(-683, 222)
+position = Vector2(-677, 208)
 shape = SubResource("RectangleShape2D_oqfmk")
 
 [node name="Lock" type="CollisionShape2D" parent="Areas/Doorway" unique_id=1481206521]
-position = Vector2(-634, 43)
+position = Vector2(-609, 43)
 shape = SubResource("RectangleShape2D_5yvws")
 
 [node name="Floor" type="Area2D" parent="Areas" unique_id=148531259]
@@ -172,8 +171,8 @@ script = ExtResource("4_rku1e")
 
 [node name="LooseFloorboard" type="Sprite2D" parent="Areas/Floor" unique_id=696291237]
 z_index = -1
-position = Vector2(-683.75, -517.75)
-scale = Vector2(4.7382813, 3.6210938)
+position = Vector2(-663, -526)
+scale = Vector2(5.05, 3.65)
 texture = ExtResource("9_mg4q0")
 
 [node name="FloorMark" type="Marker2D" parent="Areas/Floor" unique_id=1089616361]
@@ -181,19 +180,19 @@ unique_name_in_owner = true
 position = Vector2(-668, -526)
 
 [node name="Cell_moveF" type="CollisionShape2D" parent="Areas/Floor" unique_id=10672650]
-position = Vector2(-659.5, -308.5)
+position = Vector2(-663, -321)
 shape = SubResource("RectangleShape2D_pxrp8")
 
 [node name="LooseBoardCollision" type="CollisionShape2D" parent="Areas/Floor" unique_id=1613113794]
-position = Vector2(-694, -510.5)
+position = Vector2(-673, -518)
 shape = SubResource("RectangleShape2D_x0xro")
 
 [node name="FloorBoard_Open" type="Area2D" parent="Areas" unique_id=563989207]
 script = ExtResource("10_22asu")
 
 [node name="RemovedFloorboardWScrewdriver1_png" type="Sprite2D" parent="Areas/FloorBoard_Open" unique_id=813333964]
-position = Vector2(-1448, -521)
-scale = Vector2(4.779297, 4)
+position = Vector2(-1464, -538)
+scale = Vector2(5.05, 4)
 texture = ExtResource("10_vm72l")
 
 [node name="OpenFloor_Marker" type="Marker2D" parent="Areas/FloorBoard_Open" unique_id=1567001326]
@@ -201,19 +200,19 @@ unique_name_in_owner = true
 position = Vector2(-1469, -538)
 
 [node name="Cell_moveF" type="CollisionShape2D" parent="Areas/FloorBoard_Open" unique_id=680123829]
-position = Vector2(-1462, -286)
+position = Vector2(-1464, -333)
 shape = SubResource("RectangleShape2D_pxrp8")
 
 [node name="getScrewDriver" type="CollisionShape2D" parent="Areas/FloorBoard_Open" unique_id=993045815]
-position = Vector2(-1464, -554.25)
+position = Vector2(-1464, -554)
 shape = SubResource("RectangleShape2D_4xlig")
 
 [node name="Open_floor_screwLess" type="Area2D" parent="Areas" unique_id=1387847436]
 script = ExtResource("12_fkdbe")
 
 [node name="RemovedFloorboardWoScrewdriver" type="Sprite2D" parent="Areas/Open_floor_screwLess" unique_id=1203269785]
-position = Vector2(-2145, -505.99994)
-scale = Vector2(4.531249, 3.9843755)
+position = Vector2(-2149, -505)
+scale = Vector2(5.05, 3.98)
 texture = ExtResource("8_exi56")
 
 [node name="OpenFloorScrewLessMark" type="Marker2D" parent="Areas/Open_floor_screwLess" unique_id=1309963243]
@@ -221,25 +220,24 @@ unique_name_in_owner = true
 position = Vector2(-2154, -505)
 
 [node name="Cell_moveF" type="CollisionShape2D" parent="Areas/Open_floor_screwLess" unique_id=1978842342]
-position = Vector2(-2158, -276)
+position = Vector2(-2149, -300)
 shape = SubResource("RectangleShape2D_p05ho")
 
 [node name="Plaque" type="Area2D" parent="Areas" unique_id=1433253899]
-position = Vector2(0, 1)
 script = ExtResource("5_rfjv2")
 
 [node name="SoulsLost" type="Sprite2D" parent="Areas/Plaque" unique_id=329110603]
 z_index = -1
-position = Vector2(-4, -530)
-scale = Vector2(4.2890625, 3.75)
-texture = ExtResource("12_22asu")
+position = Vector2(5, -530)
+scale = Vector2(5.05, 3.65)
+texture = ExtResource("12_souls2")
 
-[node name="PlaqueMark" type="Marker2D" parent="Areas/Plaque" unique_id=1262074833]
+[node name="PlaqueMark" type="Marker2D" parent="Areas/Plaque" unique_id=1262074833 groups=["PlaqueMark"]]
 unique_name_in_owner = true
-position = Vector2(21, -529)
+position = Vector2(0, -530)
 
 [node name="Cell_moveP" type="CollisionShape2D" parent="Areas/Plaque" unique_id=1914363631]
-position = Vector2(7, -300)
+position = Vector2(5, -325)
 shape = SubResource("RectangleShape2D_mkxx2")
 
 [node name="Vent" type="Area2D" parent="Areas" unique_id=1758254490]
@@ -248,8 +246,8 @@ script = ExtResource("6_1phco")
 
 [node name="Vent" type="Sprite2D" parent="Areas/Vent" unique_id=127807933]
 z_index = -1
-position = Vector2(767, -538)
-scale = Vector2(4.783203, 4.529297)
+position = Vector2(775, -538)
+scale = Vector2(5.05, 4.53)
 texture = ExtResource("14_fkdbe")
 
 [node name="VentMark" type="Marker2D" parent="Areas/Vent" unique_id=1268755030]
@@ -257,11 +255,11 @@ unique_name_in_owner = true
 position = Vector2(769, -538)
 
 [node name="Cell_moveV" type="CollisionShape2D" parent="Areas/Vent" unique_id=543958433]
-position = Vector2(786, -320)
+position = Vector2(775, -333)
 shape = SubResource("RectangleShape2D_7lvur")
 
 [node name="Bolt_collision" type="CollisionShape2D" parent="Areas/Vent" unique_id=1829800602]
-position = Vector2(778, -535)
+position = Vector2(775, -538)
 shape = SubResource("RectangleShape2D_qmcpu")
 
 [node name="Open_vent" type="Area2D" parent="Areas" unique_id=1071709073]
@@ -269,8 +267,8 @@ position = Vector2(1, 1)
 script = ExtResource("18_22asu")
 
 [node name="VentOpen" type="Sprite2D" parent="Areas/Open_vent" unique_id=731868174]
-position = Vector2(761, 5)
-scale = Vector2(4.6464844, 3.4179688)
+position = Vector2(763, 2)
+scale = Vector2(5.05, 3.65)
 texture = ExtResource("16_81klo")
 
 [node name="Open_vent_Mark" type="Marker2D" parent="Areas/Open_vent" unique_id=1832722741]
@@ -278,11 +276,11 @@ unique_name_in_owner = true
 position = Vector2(759, 3)
 
 [node name="Cell_moveV" type="CollisionShape2D" parent="Areas/Open_vent" unique_id=2042455934]
-position = Vector2(756, 208)
+position = Vector2(763, 207)
 shape = SubResource("RectangleShape2D_7lvur")
 
 [node name="getkey" type="CollisionShape2D" parent="Areas/Open_vent" unique_id=37906879]
-position = Vector2(706, 83.5)
+position = Vector2(718, 80)
 shape = SubResource("RectangleShape2D_lg7q5")
 
 [node name="Open_vent_Keyless" type="Area2D" parent="Areas" unique_id=1640665014]
@@ -290,12 +288,12 @@ position = Vector2(-1, 1)
 script = ExtResource("20_fkdbe")
 
 [node name="VentOpenKeyless" type="Sprite2D" parent="Areas/Open_vent_Keyless" unique_id=1078945841]
-position = Vector2(749, 456.99997)
-scale = Vector2(4.40625, 2.9023438)
+position = Vector2(767, 461)
+scale = Vector2(5.05, 3.65)
 texture = ExtResource("17_tgy6u")
 
 [node name="Cell_moveV" type="CollisionShape2D" parent="Areas/Open_vent_Keyless" unique_id=2019536408]
-position = Vector2(760, 588)
+position = Vector2(767, 666)
 shape = SubResource("RectangleShape2D_7lvur")
 
 [node name="OpenVentKeylessMark" type="Marker2D" parent="Areas/Open_vent_Keyless" unique_id=1137912939]
@@ -303,11 +301,10 @@ unique_name_in_owner = true
 position = Vector2(761, 462)
 
 [node name="SilouetteDoor" type="Area2D" parent="Areas" unique_id=1929692264]
-position = Vector2(-1, -1)
 
 [node name="SilouetteDoor" type="Sprite2D" parent="Areas/SilouetteDoor" unique_id=518257203]
-position = Vector2(-1450, 55)
-scale = Vector2(4.6484385, 3.8203127)
+position = Vector2(-1477, 40)
+scale = Vector2(5.05, 3.65)
 texture = ExtResource("19_7t8sx")
 
 [node name="Silouette_mark" type="Marker2D" parent="Areas/SilouetteDoor" unique_id=606618169 groups=["Silouette_mark"]]
@@ -320,12 +317,11 @@ position = Vector2(-1482, 40)
 
 [node name="Music" type="AudioStreamPlayer" parent="Invisible_assets" unique_id=2062175105]
 stream = ExtResource("8_nnt18")
-autoplay = true
 
 [node name="Inventory_Layer" parent="." unique_id=2114678969 instance=ExtResource("15_nnt18")]
 
 [node name="Warning" parent="." unique_id=296804685 instance=ExtResource("24_fkdbe")]
 
-[node name="warning_marker" type="Marker2D" parent="Warning" unique_id=2060322456]
-unique_name_in_owner = true
-position = Vector2(-961, 775)
+[node name="Board_UI" parent="." instance=ExtResource("25_board")]
+
+[node name="Pause_Layer" parent="." instance=ExtResource("26_pause")]

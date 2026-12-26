@@ -3,12 +3,13 @@
 [ext_resource type="Script" uid="uid://c17tsjdrbn82s" path="res://Scripts/inventory_layer.gd" id="1_1y5af"]
 
 [node name="Inventory_Layer" type="CanvasLayer" unique_id=2114678969]
+layer = 14
 script = ExtResource("1_1y5af")
 
 [node name="IconBar" type="HBoxContainer" parent="." unique_id=40942543]
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 0
+offset_left = 20.0
+offset_top = 18.0
+offset_right = 340.0
+offset_bottom = 86.0
+mouse_filter = 2
+theme_override_constants/separation = 12
