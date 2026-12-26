@@ -431,6 +431,7 @@ func trigger_vent_open() -> void:
 	inventory_changed.emit()
 	play_metal_screech()
 	start_hide_timer()
+	show_subtitle("... Today is tuesday.", 2.6)
 
 
 func pickup_key() -> void:
