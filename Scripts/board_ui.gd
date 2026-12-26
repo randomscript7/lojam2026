@@ -378,7 +378,13 @@ func play_call_outcome(headline: String, old_toll: int, new_toll: int) -> void:
 	_content_box.modulate = Color(1.0, 1.0, 1.0, 0.0)
 
 	var paper_header := _make_label("— DAILY CHRONICLE —", 24, Color(0.75, 0.75, 0.75, 1.0))
-	var headline_lbl := _make_label(headline, 30, Color.WHITE)
+	paper_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var headline_lbl := _make_label(headline, 36, Color.WHITE)
+	headline_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	headline_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	headline_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	headline_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	headline_lbl.clip_text = false
 	_content_box.add_child(paper_header)
 	_content_box.add_child(headline_lbl)
 
