@@ -151,7 +151,7 @@ func _process(_delta: float) -> void:
 	if _countdown_panel.visible and GameState.is_hide_timer_active():
 		var left: float = GameState.get_hide_time_left()
 		var secs: int = ceili(left)
-		_countdown_label.text = "HE'S COMING — HIDE IT!   %ds" % secs
+		_countdown_label.text = "HE'S COMING - HIDE IT!   %ds" % secs
 		if left <= 5.0:
 			var pulse: float = 0.65 + 0.35 * sin(Time.get_ticks_msec() * 0.02)
 			_countdown_label.modulate = Color(1.0, pulse * 0.4, pulse * 0.4, 1.0)

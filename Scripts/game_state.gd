@@ -58,6 +58,14 @@ var _key_icon: AtlasTexture
 
 
 func _ready() -> void:
+	# Pixelta.ttf lacks some punctuation glyphs (such as apostrophes). On Desktop,
+	# OS system fallback covers them, but HTML5/Web has no OS fonts. Attach Godot's
+	# built-in fallback font so every character renders cleanly on Web/itch.io too.
+	var pixelta := load("res://assets/fonts/Pixelta.ttf") as FontFile
+	if pixelta and ThemeDB.fallback_font and not pixelta.fallbacks.has(ThemeDB.fallback_font):
+		pixelta.allow_system_fallback = false
+		pixelta.fallbacks = [ThemeDB.fallback_font]
+
 	hide_timer = Timer.new()
 	hide_timer.one_shot = true
 	hide_timer.wait_time = HIDE_DURATION
@@ -598,7 +606,7 @@ func trigger_call_in(from_cell: bool = true) -> void:
 
 	var entry := StoryConfig.get_headline(headline_index)
 	headline_index += 1
-	var headline_text: String = str(entry.get("headline", "TEN FOUND DEAD — POLICE BAFFLED"))
+	var headline_text: String = str(entry.get("headline", "TEN FOUND DEAD -- POLICE BAFFLED"))
 	var deaths: int = int(entry.get("deaths", 10))
 
 	var old_toll: int = lives_lost
