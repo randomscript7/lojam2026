@@ -1,7 +1,7 @@
 # Godot 4+ specific ignores
 .godot/
 
-# Local AI editor tooling (do not ship in Unified)
+# Godot MCP server
 addons/godot_ai/
 
 # Godot-specific ignores
@@ -10,7 +10,7 @@ addons/godot_ai/
 # Imported textures and samples are inside .godot/, keep .import files tracked
 # Export artifacts
 export_presets.cfg
-.export/
+export/
 
 # Temporary / local files
 work

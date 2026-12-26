@@ -15,45 +15,45 @@ const CALL_REFUSE_TEXT: String = "Then rot."
 
 ## Text shown in red when clicking the yellow note under the loose floorboard:
 ## Subtitle displays: "It reads: <FLOOR_NOTE_TEXT>"
-const FLOOR_NOTE_TEXT: String = "Don't trust the phone. Hide everything under the mattress."
+const FLOOR_NOTE_TEXT: String = "Hide it, or this is all for nothing."
 
 ## Shown on the Souls Lost plaque at the start of every round.
 ## Every death or call-in advances to the next victim in this list.
 const VICTIMS: Array[Dictionary] = [
-	{"name": "Alex Mercer", "date": "October 14, 1998"},
-	{"name": "Elena Vance", "date": "March 3, 2001"},
-	{"name": "Marcus Thorne", "date": "November 22, 2004"},
-	{"name": "Clara Okafor", "date": "July 9, 2007"},
-	{"name": "Daniel Cho", "date": "February 18, 2010"},
-	{"name": "Hannah Reyes", "date": "September 27, 2013"},
-	{"name": "Owen Gallagher", "date": "May 5, 2016"},
-	{"name": "Priya Nair", "date": "December 12, 2019"},
-	{"name": "Lucas Kowalski", "date": "August 30, 2022"},
-	{"name": "Maya Lindqvist", "date": "April 16, 2025"},
+	{"name": "Bruce Mercer", "date": "October 14, 2001"},
+	{"name": "Fiona Brown", "date": "March 3, 2002"},
+	{"name": "Mohammed Light", "date": "November 9, 2002"},
+	{"name": "Clara Jackson", "date": "July 9, 2003"},
+	{"name": "Skylar Whitehead", "date": "February 18, 2004"},
+	{"name": "Jessie Markam", "date": "May 27, 2004"},
+	{"name": "Margit Turner", "date": "September 5, 2004"},
+	{"name": "Simu Li", "date": "December 12, 2004"},
+	{"name": "Sasha Kowalski", "date": "August 30, 2005"},
+	{"name": "Zander Hayes", "date": "April 16, 2006"},
 ]
 
 ## Shown on the Souls Lost plaque when the player chooses "Call in".
 ## Each headline adds `deaths` to the death toll before the round restarts.
 const HEADLINES: Array[Dictionary] = [
 	{
-		"headline": "BREAKING: TEN FOUND DEAD IN DOWNTOWN BLACKOUT — POLICE BAFFLED",
-		"deaths": 10,
+		"headline": "BREAKING: TWELVE FOUND DEAD IN HOTEL ELEVATOR -- POLICE BAFFLED",
+		"deaths": 12,
 	},
 	{
-		"headline": "TRAGEDY ON ROUTE 9: TEN PASSENGERS KILLED IN MYSTERIOUS CRASH",
-		"deaths": 10,
+		"headline": "SEVEN KILLED IN PILE-UP ON THE 401 -- FOUL PLAY SUSPECTED",
+		"deaths": 7,
 	},
 	{
-		"headline": "GAS LEAK CLAIMS TEN LIVES AT EASTSIDE APARTMENT COMPLEX",
-		"deaths": 10,
+		"headline": "GAS LEAK AT EASTSIDE APARTMENT COMPLEX, SIXTEEN BODIES IDENTIFIED",
+		"deaths": 16,
 	},
 	{
-		"headline": "MASS POISONING AT LOCAL DINER LEAVES TEN DEAD, ZERO LEADS",
-		"deaths": 10,
+		"headline": "MASS POISONING AT LOCAL SOUP KITCHEN LEAVES FOURTEEN DEAD, NO LEADS",
+		"deaths": 14,
 	},
 	{
-		"headline": "WAREHOUSE FIRE TURNS FATAL: TEN VICTIMS IDENTIFIED",
-		"deaths": 10,
+		"headline": "TRAGEDY AT CHILDREN'S HOSPITAL: EXPLOSION CLAIMS TWENTY-SEVEN LIVES",
+		"deaths": 27,
 	},
 ]
 

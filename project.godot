@@ -10,17 +10,22 @@ config_version=5
 
 [application]
 
-config/name="Who's_Next"
+config/name="Souls Lost"
 run/main_scene="res://Scenes/game.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]
 
 GameState="*res://Scripts/game_state.gd"
+_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [display]
 
 window/stretch/mode="canvas_items"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg")
 
 [rendering]
 
