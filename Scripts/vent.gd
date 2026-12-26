@@ -1,6 +1,6 @@
 extends Area2D
 
-@export var duration := 0.0
+@export var duration := 0.25
 
 @onready var cell_mark: Marker2D = %CellMark
 @onready var cell_move_v: CollisionShape2D = $Cell_moveV
@@ -8,29 +8,29 @@ extends Area2D
 @onready var bolt_collision: CollisionShape2D = $Bolt_collision
 
 
-func _ready() -> void :
-	input_pickable = true #tells area2d to react to the mouse on collision blocks
-	input_event.connect(_on_input_event) 
-# input_event says whenever the mouse does something run on_input_event
+func _ready() -> void:
+	input_pickable = true
+	input_event.connect(_on_input_event)
+
 
 func _on_input_event(_viewport, event: InputEvent, shape_idx: int) -> void:
-	# filters the input from any mouse activity to only the left click	
+	if GameState.input_locked or GameState.mode != GameState.Mode.PLAYING or GameState.phone_prompt_open:
+		return
 	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		return
-	print(GameState.scene_order)
-	
+
 	var owner_id: int = shape_find_owner(shape_idx)
 	var clicked: Node = shape_owner_get_owner(owner_id)
-		
-	if clicked == cell_move_v :
-		_move_camera(cell_mark)
-	elif clicked == bolt_collision and GameState.screwdriver_equipped:
-		_change_scene(open_vent_mark)
 
-func _move_camera(mark: Marker2D) -> void :
+	if clicked == cell_move_v:
+		_move_camera(cell_mark)
+	elif clicked == bolt_collision and not GameState.vent_opened:
+		if GameState.current_level == 2 and GameState.is_holding_screwdriver():
+			GameState.trigger_vent_open()
+			_move_camera(open_vent_mark)
+		else:
+			GameState.show_subtitle("It's bolted shut. I need something to unscrew it.", 2.4)
+
+
+func _move_camera(mark: Marker2D) -> void:
 	get_tree().call_group("camera", "go_to", mark.global_position, duration)
-	#go to the tree go to camera in camera call go_to with the above paramaters
-	
-func _change_scene(mark : Marker2D) -> void :
-	GameState.scene_order += 1
-	_move_camera(mark)

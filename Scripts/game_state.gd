@@ -1,81 +1,483 @@
 extends Node
 
+enum ItemState {
+	UNFOUND,
+	HELD,
+	HIDDEN,
+	USED,
+}
+
+enum Mode {
+	MENU,
+	BOARD,
+	PLAYING,
+	ENDING,
+}
+
+const HIDE_DURATION: float = 20.0
+
 signal inventory_changed
-signal flag_changed(flag_name: String)
+signal lives_lost_changed(new_count: int)
+signal subtitle_requested(text: String, duration: float)
+signal hide_timer_started(total_seconds: float)
+signal hide_timer_stopped
+signal board_active_changed(active: bool)
+signal phone_prompt_requested
+signal mode_changed(new_mode: int)
 
-var scene_order: int = 0
-var screwdriver_equipped: bool = false
-var key_equipped: bool = false
-var input_locked: bool = false
-var lives_lost : int = 4
-var phone_calls : int = 2
+var mode: Mode = Mode.MENU
+var current_level: int = 1
+var lives_lost: int = StoryConfig.STARTING_DEATH_TOLL
+var victim_index: int = 0
+var headline_index: int = 0
 
-var inventory: Dictionary = {}  # item_id -> icon texture
-var flags: Dictionary = {}      # flag_name -> bool
-var selected_item: String = ""
+var floor_opened: bool = false
+var vent_opened: bool = false
+var screwdriver_state: ItemState = ItemState.UNFOUND
+var lockpick_state: ItemState = ItemState.UNFOUND
+
+var input_locked: bool = true
+var is_sequence_running: bool = false
+var phone_prompt_open: bool = false
 
 var hide_timer: Timer
+var _screwdriver_icon: AtlasTexture
+var _lockpick_icon: AtlasTexture
+
 
 func _ready() -> void:
 	hide_timer = Timer.new()
 	hide_timer.one_shot = true
-	hide_timer.wait_time = 5.0
+	hide_timer.wait_time = HIDE_DURATION
+	hide_timer.process_mode = Node.PROCESS_MODE_PAUSABLE
 	hide_timer.timeout.connect(_on_hide_timeout)
 	add_child(hide_timer)
 
+	_screwdriver_icon = _make_atlas("res://assets/human-final/screwdriver-only.png", Rect2(56, 40, 16, 48))
+	_lockpick_icon = _make_atlas("res://assets/human-final/key.png", Rect2(50, 58, 28, 12))
+
+
+func _make_atlas(path: String, region: Rect2) -> AtlasTexture:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = load(path)
+	atlas.region = region
+	return atlas
+
+
+func is_holding_screwdriver() -> bool:
+	return screwdriver_state == ItemState.HELD
+
+
+func is_holding_lockpick() -> bool:
+	return lockpick_state == ItemState.HELD
+
+
+func is_hide_timer_active() -> bool:
+	return hide_timer != null and not hide_timer.is_stopped()
+
+
+func get_hide_time_left() -> float:
+	if is_hide_timer_active():
+		return hide_timer.time_left
+	return 0.0
+
+
+func get_carried_items() -> Array[Dictionary]:
+	var items: Array[Dictionary] = []
+	if screwdriver_state == ItemState.HELD:
+		items.append({"id": "screwdriver", "label": "Screwdriver", "icon": _screwdriver_icon})
+	if lockpick_state == ItemState.HELD:
+		items.append({"id": "lockpick", "label": "Lockpick", "icon": _lockpick_icon})
+	return items
+
+
+func show_subtitle(text: String, duration: float = 2.4) -> void:
+	subtitle_requested.emit(text, duration)
+
+
+func _set_mode(new_mode: Mode) -> void:
+	mode = new_mode
+	mode_changed.emit(mode)
+	board_active_changed.emit(mode != Mode.PLAYING)
+
+
+func reset_full_run(reset_death_toll: bool = false) -> void:
+	stop_hide_timer()
+	phone_prompt_open = false
+	current_level = 1
+	floor_opened = false
+	vent_opened = false
+	screwdriver_state = ItemState.UNFOUND
+	lockpick_state = ItemState.UNFOUND
+	if reset_death_toll:
+		lives_lost = StoryConfig.STARTING_DEATH_TOLL
+		victim_index = 0
+		headline_index = 0
+		lives_lost_changed.emit(lives_lost)
+	inventory_changed.emit()
+
+
+func prepare_level_state(level: int) -> void:
+	stop_hide_timer()
+	phone_prompt_open = false
+	current_level = clampi(level, 1, 3)
+	match current_level:
+		1:
+			floor_opened = false
+			vent_opened = false
+			screwdriver_state = ItemState.UNFOUND
+			lockpick_state = ItemState.UNFOUND
+		2:
+			floor_opened = true
+			vent_opened = false
+			screwdriver_state = ItemState.HIDDEN
+			lockpick_state = ItemState.UNFOUND
+		3:
+			floor_opened = true
+			vent_opened = true
+			screwdriver_state = ItemState.USED
+			lockpick_state = ItemState.HIDDEN
+	inventory_changed.emit()
+
+
 func start_hide_timer() -> void:
-	hide_timer.start()
+	hide_timer.paused = false
+	hide_timer.start(HIDE_DURATION)
+	hide_timer_started.emit(HIDE_DURATION)
+
+
+func stop_hide_timer() -> void:
+	if hide_timer:
+		hide_timer.stop()
+		hide_timer.paused = false
+	hide_timer_stopped.emit()
+
+
+func set_hide_timer_paused(paused: bool) -> void:
+	if hide_timer and not hide_timer.is_stopped():
+		hide_timer.paused = paused
+
+
+func ensure_music_playing() -> void:
+	var music := get_tree().get_first_node_in_group("music") as AudioStreamPlayer
+	if music:
+		music.volume_db = 0.0
+		if not music.playing:
+			music.play()
+
+
+func initialize_at_menu() -> void:
+	is_sequence_running = false
+	input_locked = true
+	reset_full_run(true)
+	_set_mode(Mode.MENU)
+	_camera_snap("PlaqueMark")
+	var board := _get_board()
+	if board:
+		board.show_main_menu()
+
+
+func start_game_from_menu() -> void:
+	if is_sequence_running:
+		return
+	is_sequence_running = true
+	input_locked = true
+	ensure_music_playing()
+	reset_full_run(true)
+	_set_mode(Mode.BOARD)
+
+	var board := _get_board()
+	if board:
+		await board.play_menu_to_toll_intro(lives_lost)
+
+	is_sequence_running = false
+	await _run_round_intro()
+
+
+func return_to_main_menu() -> void:
+	get_tree().paused = false
+	stop_hide_timer()
+	is_sequence_running = true
+	input_locked = true
+	phone_prompt_open = false
+	var board := _get_board()
+	if board:
+		board.hide_phone_prompt()
+	_set_mode(Mode.MENU)
+	reset_full_run(true)
+	await _camera_to("PlaqueMark", 0.35, true)
+	if board:
+		board.show_main_menu()
+	is_sequence_running = false
+
+
+func _run_round_intro() -> void:
+	if is_sequence_running:
+		return
+	is_sequence_running = true
+	input_locked = true
+	_set_mode(Mode.BOARD)
+	prepare_level_state(current_level)
+
+	var victim := StoryConfig.get_victim(victim_index)
+	var board := _get_board()
+	var choice: String = "deny"
+	if board:
+		choice = await board.show_victim_intro(
+			victim.get("name", "Unknown"),
+			victim.get("date", "Unknown Date"),
+			lives_lost
+		)
+
+	is_sequence_running = false
+	if choice == "call":
+		await trigger_call_in(false)
+	else:
+		if board:
+			board.hide_board()
+		await _camera_to("CellMark", 0.35, true)
+		_set_mode(Mode.PLAYING)
+		input_locked = false
+
+
+# --- Gameplay Actions ---
+
+func trigger_floor_break() -> void:
+	if floor_opened or current_level != 1:
+		return
+	floor_opened = true
+	start_hide_timer()
+
+
+func pickup_screwdriver() -> void:
+	if screwdriver_state != ItemState.UNFOUND:
+		return
+	screwdriver_state = ItemState.HELD
+	inventory_changed.emit()
+	show_subtitle("Took the screwdriver. Hide it before he arrives!", 2.5)
+
+
+func trigger_vent_open() -> void:
+	if vent_opened or current_level != 2 or screwdriver_state != ItemState.HELD:
+		return
+	vent_opened = true
+	screwdriver_state = ItemState.USED
+	inventory_changed.emit()
+	start_hide_timer()
+
+
+func pickup_lockpick() -> void:
+	if lockpick_state != ItemState.UNFOUND:
+		return
+	lockpick_state = ItemState.HELD
+	inventory_changed.emit()
+	show_subtitle("Took the lockpick. Hide it before he arrives!", 2.5)
+
+
+func interact_with_bed() -> void:
+	if input_locked or mode != Mode.PLAYING or is_sequence_running:
+		return
+
+	match current_level:
+		1:
+			if screwdriver_state == ItemState.HELD:
+				screwdriver_state = ItemState.HIDDEN
+				inventory_changed.emit()
+				trigger_step_succeeded()
+			else:
+				show_subtitle("An old mattress. I could hide something underneath.", 2.2)
+		2:
+			if screwdriver_state == ItemState.HIDDEN:
+				screwdriver_state = ItemState.HELD
+				inventory_changed.emit()
+				show_subtitle("Found a screwdriver hidden in the mattress.", 2.5)
+			elif lockpick_state == ItemState.HELD:
+				lockpick_state = ItemState.HIDDEN
+				inventory_changed.emit()
+				trigger_step_succeeded()
+			elif screwdriver_state == ItemState.HELD:
+				show_subtitle("I should use this screwdriver on the vent.", 2.2)
+			else:
+				show_subtitle("Nothing hidden here right now.", 2.0)
+		3:
+			if lockpick_state == ItemState.HIDDEN:
+				lockpick_state = ItemState.HELD
+				inventory_changed.emit()
+				show_subtitle("Found a lockpick hidden in the mattress.", 2.5)
+			elif lockpick_state == ItemState.HELD:
+				show_subtitle("I have the lockpick. I can unlock the door.", 2.2)
+			else:
+				show_subtitle("Nothing left in the mattress.", 2.0)
+
+
+func request_phone_prompt() -> void:
+	if input_locked or mode != Mode.PLAYING or is_sequence_running or phone_prompt_open:
+		return
+	phone_prompt_open = true
+	set_hide_timer_paused(true)
+	phone_prompt_requested.emit()
+
+
+func resolve_phone_prompt(choice: String) -> void:
+	phone_prompt_open = false
+	if choice == "call":
+		trigger_call_in(true)
+	else:
+		set_hide_timer_paused(false)
+
+
+# --- Round Outcomes ---
+
+func trigger_step_succeeded() -> void:
+	if is_sequence_running:
+		return
+	is_sequence_running = true
+	stop_hide_timer()
+	phone_prompt_open = false
+	input_locked = true
+	_set_mode(Mode.BOARD)
+
+	var board := _get_board()
+	if board:
+		board.hide_phone_prompt()
+
+	await _play_silhouette_flash()
+	await _camera_to("PlaqueMark", 0.3, true)
+
+	var old_toll: int = lives_lost
+	lives_lost += 1
+	lives_lost_changed.emit(lives_lost)
+
+	if board:
+		await board.play_death_outcome("You've done enough.", old_toll, lives_lost)
+
+	current_level = mini(current_level + 1, 3)
+	victim_index += 1
+	is_sequence_running = false
+	await _run_round_intro()
+
 
 func _on_hide_timeout() -> void:
-	
+	if is_sequence_running or mode != Mode.PLAYING:
+		return
+	is_sequence_running = true
+	stop_hide_timer()
+	phone_prompt_open = false
 	input_locked = true
-	_camera_to("Silouette_mark", 0) # turn around and stare at the silhouette
-	await get_tree().create_timer(3.0).timeout
-	_camera_to("CellMark")
-	input_locked = false
-	
-	var screen = get_tree().get_first_node_in_group("text_screen")
-	
-	print(screwdriver_equipped, key_equipped, phone_calls)
-	
-	if (screwdriver_equipped or key_equipped) or phone_calls <= 0:
-		await screen.show_text("You died for nothing.", 1.0)
-		reset_scenes()
+	_set_mode(Mode.BOARD)
+
+	var board := _get_board()
+	if board:
+		board.hide_phone_prompt()
+
+	await _play_silhouette_flash()
+	await _camera_to("PlaqueMark", 0.3, true)
+
+	var old_toll: int = lives_lost
+	lives_lost += 1
+	lives_lost_changed.emit(lives_lost)
+
+	if board:
+		await board.play_death_outcome("But it wasn't enough.", old_toll, lives_lost)
+
+	# Failing to hide resets progress back to Level 1 while keeping the death toll.
+	current_level = 1
+	victim_index += 1
+	is_sequence_running = false
+	await _run_round_intro()
+
+
+func trigger_call_in(from_cell: bool = false) -> void:
+	if is_sequence_running:
+		return
+	is_sequence_running = true
+	stop_hide_timer()
+	phone_prompt_open = false
+	input_locked = true
+	_set_mode(Mode.BOARD)
+
+	var board := _get_board()
+	if board:
+		board.hide_phone_prompt()
+
+	if from_cell:
+		await _camera_to("PlaqueMark", 0.3, true)
+
+	var entry := StoryConfig.get_headline(headline_index)
+	headline_index += 1
+	var headline_text: String = str(entry.get("headline", "TEN FOUND DEAD — POLICE BAFFLED"))
+	var deaths: int = int(entry.get("deaths", 10))
+
+	var old_toll: int = lives_lost
+	lives_lost += deaths
+	lives_lost_changed.emit(lives_lost)
+
+	if board:
+		await board.play_call_outcome(headline_text, old_toll, lives_lost)
+
+	# Calling in restarts the current level with a new victim while keeping the death toll.
+	victim_index += 1
+	is_sequence_running = false
+	await _run_round_intro()
+
+
+func trigger_victory() -> void:
+	if is_sequence_running:
+		return
+	is_sequence_running = true
+	stop_hide_timer()
+	phone_prompt_open = false
+	input_locked = true
+	_set_mode(Mode.ENDING)
+
+	var board := _get_board()
+	if board:
+		board.hide_phone_prompt()
+
+	await _camera_to("PlaqueMark", 0.4, true)
+
+	if board:
+		await board.play_victory_sequence(lives_lost)
+
+	# Fade music down gently alongside final fade to black.
+	var music := get_tree().get_first_node_in_group("music") as AudioStreamPlayer
+	if music and music.playing:
+		var music_tween := create_tween()
+		music_tween.tween_property(music, "volume_db", -40.0, 1.5)
+
+	var fade := get_tree().get_first_node_in_group("fade")
+	if fade:
+		await fade.fade_out(1.5)
+
+	if OS.has_feature("web"):
+		if music:
+			music.stop()
+		if board:
+			board.show_web_end_screen()
 	else:
-		await screen.show_text("You've done enough", 1.0)
-		if scene_order == 6:
-			scene_order = 7
-			
-	_camera_to("CellMark")
+		get_tree().quit()
 
-func _camera_to(group_name: String, duration: float = 0.6) -> void:
-	var mark = get_tree().get_first_node_in_group(group_name)
-	var cam = get_tree().get_first_node_in_group("camera")
+
+# --- Camera & Scene Helpers ---
+
+func _play_silhouette_flash() -> void:
+	await _camera_to("Silouette_mark", 0.15, true)
+	await get_tree().create_timer(2.0).timeout
+
+
+func _camera_snap(group_name: String) -> void:
+	var mark := get_tree().get_first_node_in_group(group_name) as Node2D
+	var cam := get_tree().get_first_node_in_group("camera")
 	if mark and cam:
-		await cam.go_to(mark.global_position, duration, true)
+		cam.snap_to(mark.global_position)
 
-func reset_scenes() -> void:
-	scene_order = 0
-	screwdriver_equipped = false
-	key_equipped = false
-	phone_calls = 2
 
-func add_item(id: String, icon: Texture2D) -> void:
-	inventory[id] = icon
-	inventory_changed.emit()
+func _camera_to(group_name: String, fade_duration: float = 0.3, force: bool = false) -> void:
+	var mark := get_tree().get_first_node_in_group(group_name) as Node2D
+	var cam := get_tree().get_first_node_in_group("camera")
+	if mark and cam:
+		await cam.go_to(mark.global_position, fade_duration, force)
 
-func remove_item(id: String) -> void:
-	inventory.erase(id)
-	if selected_item == id:
-		selected_item = ""
-	inventory_changed.emit()
 
-func has_item(id: String) -> bool:
-	return inventory.has(id)
-
-func set_flag(flag_name: String, value: bool = true) -> void:
-	flags[flag_name] = value
-	flag_changed.emit(flag_name)
-
-func get_flag(flag_name: String) -> bool:
-	return flags.get(flag_name, false)
+func _get_board() -> Node:
+	return get_tree().get_first_node_in_group("board_ui")
