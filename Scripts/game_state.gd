@@ -42,10 +42,12 @@ var key_state: ItemState = ItemState.UNFOUND
 var input_locked: bool = true
 var is_sequence_running: bool = false
 var phone_prompt_open: bool = false
+var phone_ringing: bool = false
 
 var hide_timer: Timer
 var music_loop_timer: Timer
 var _music_player: AudioStreamPlayer
+var _ringtone_player: AudioStreamPlayer
 var _music_active: bool = false
 
 var _screwdriver_icon: AtlasTexture
@@ -78,7 +80,7 @@ func _make_atlas(path: String, region: Rect2) -> AtlasTexture:
 	return atlas
 
 
-# --- Music Lifecycle (starts on Deny, loops with 5s break, stops on death/call/menu) ---
+# --- Audio Lifecycle ---
 
 func register_music_player(player: AudioStreamPlayer) -> void:
 	if _music_player and _music_player.finished.is_connected(_on_music_finished):
@@ -86,6 +88,34 @@ func register_music_player(player: AudioStreamPlayer) -> void:
 	_music_player = player
 	if _music_player:
 		_music_player.finished.connect(_on_music_finished)
+
+
+func register_ringtone_player(player: AudioStreamPlayer) -> void:
+	if _ringtone_player and _ringtone_player.finished.is_connected(_on_ringtone_finished):
+		_ringtone_player.finished.disconnect(_on_ringtone_finished)
+	_ringtone_player = player
+	if _ringtone_player:
+		_ringtone_player.finished.connect(_on_ringtone_finished)
+
+
+func start_ringtone() -> void:
+	phone_ringing = true
+	if _ringtone_player:
+		_ringtone_player.volume_db = 0.0
+		if not _ringtone_player.playing:
+			_ringtone_player.play()
+
+
+func stop_ringtone() -> void:
+	phone_ringing = false
+	if _ringtone_player and _ringtone_player.playing:
+		_ringtone_player.stop()
+
+
+func _on_ringtone_finished() -> void:
+	# Fallback repeat in case the MP3 stream is ever reimported without loop=true.
+	if phone_ringing and _ringtone_player:
+		_ringtone_player.play()
 
 
 func start_music() -> void:
@@ -179,6 +209,7 @@ func can_show_nav_arrow() -> bool:
 
 func reset_full_run(reset_death_toll: bool = false) -> void:
 	stop_hide_timer()
+	stop_ringtone()
 	phone_prompt_open = false
 	current_level = 1
 	floor_opened = false
@@ -196,6 +227,7 @@ func reset_full_run(reset_death_toll: bool = false) -> void:
 
 func prepare_level_state(level: int) -> void:
 	stop_hide_timer()
+	stop_ringtone()
 	phone_prompt_open = false
 	current_level = clampi(level, 1, 3)
 	match current_level:
@@ -240,6 +272,7 @@ func set_hide_timer_paused(paused: bool) -> void:
 
 func initialize_at_menu() -> void:
 	stop_music()
+	stop_ringtone()
 	is_sequence_running = false
 	_set_input_locked(true)
 	reset_full_run(true)
@@ -255,6 +288,7 @@ func start_game_from_menu() -> void:
 	if is_sequence_running:
 		return
 	stop_music()
+	stop_ringtone()
 	is_sequence_running = true
 	_set_input_locked(true)
 	reset_full_run(true)
@@ -271,6 +305,7 @@ func start_game_from_menu() -> void:
 func return_to_main_menu() -> void:
 	get_tree().paused = false
 	stop_music()
+	stop_ringtone()
 	stop_hide_timer()
 	is_sequence_running = true
 	_set_input_locked(true)
@@ -312,8 +347,9 @@ func _run_round_intro() -> void:
 	_set_input_locked(false)
 	is_sequence_running = false
 
-	# Show the initial round "Save yourself?" prompt over the cell.
-	request_phone_prompt()
+	# Start ringing the cell phone until the player clicks it to answer.
+	start_ringtone()
+	show_subtitle("The phone is ringing...", 3.0)
 
 
 # --- Navigation Helper ---
@@ -329,6 +365,9 @@ func on_bottom_arrow_pressed() -> void:
 	if not can_show_nav_arrow():
 		return
 	if current_view == "cell":
+		if phone_ringing:
+			show_subtitle("The phone is ringing... I should answer it.", 2.2)
+			return
 		var door_mark := get_tree().get_first_node_in_group("DoorWayMark") as Node2D
 		if door_mark:
 			navigate_to_view("doorway", door_mark.global_position, 0.25)
@@ -375,6 +414,9 @@ func pickup_key() -> void:
 func interact_with_bed() -> void:
 	if input_locked or mode != Mode.PLAYING or is_sequence_running or phone_prompt_open:
 		return
+	if phone_ringing:
+		show_subtitle("The phone is ringing... I should answer it.", 2.2)
+		return
 
 	match current_level:
 		1:
@@ -411,6 +453,7 @@ func interact_with_bed() -> void:
 func request_phone_prompt() -> void:
 	if input_locked or mode != Mode.PLAYING or is_sequence_running or phone_prompt_open:
 		return
+	stop_ringtone()
 	phone_prompt_open = true
 	set_hide_timer_paused(true)
 	nav_state_changed.emit()
@@ -424,7 +467,7 @@ func resolve_phone_prompt(choice: String) -> void:
 		trigger_call_in(true)
 	else:
 		set_hide_timer_paused(false)
-		# Music starts once the player denies the call and enters gameplay.
+		# Music starts once the player refuses the call and enters gameplay.
 		start_music()
 
 
@@ -435,6 +478,7 @@ func trigger_step_succeeded(hidden_item_name: String) -> void:
 		return
 	is_sequence_running = true
 	stop_hide_timer()
+	stop_ringtone()
 	phone_prompt_open = false
 	_set_input_locked(true)
 
@@ -470,6 +514,7 @@ func _on_hide_timeout() -> void:
 		return
 	is_sequence_running = true
 	stop_music()
+	stop_ringtone()
 	stop_hide_timer()
 	phone_prompt_open = false
 	_set_input_locked(true)
@@ -502,6 +547,7 @@ func trigger_call_in(from_cell: bool = true) -> void:
 		return
 	is_sequence_running = true
 	stop_music()
+	stop_ringtone()
 	stop_hide_timer()
 	phone_prompt_open = false
 	_set_input_locked(true)
@@ -538,6 +584,7 @@ func trigger_victory() -> void:
 		return
 	is_sequence_running = true
 	stop_hide_timer()
+	stop_ringtone()
 	phone_prompt_open = false
 	_set_input_locked(true)
 	_set_mode(Mode.ENDING)

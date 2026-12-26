@@ -6,6 +6,11 @@ var _frame_root: Control
 var _content_box: VBoxContainer
 
 var _phone_backdrop: ColorRect
+var _phone_top_label: Label
+var _phone_sub_label: Label
+var _phone_btn_row: HBoxContainer
+var _phone_agree_btn: Button
+var _phone_refuse_btn: Button
 var _web_end_overlay: Control
 
 
@@ -72,37 +77,69 @@ func _build_phone_prompt() -> void:
 	style.bg_color = Color(0.04, 0.04, 0.04, 0.40)
 	style.border_color = Color(0.85, 0.85, 0.85, 0.85)
 	style.set_border_width_all(3)
-	style.set_content_margin_all(28)
+	style.set_content_margin_all(36)
 	panel.add_theme_stylebox_override("panel", style)
-	panel.custom_minimum_size = Vector2(480, 220)
+	panel.custom_minimum_size = Vector2(760, 320)
 	center.add_child(panel)
 
 	var vbox := VBoxContainer.new()
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 22)
+	vbox.add_theme_constant_override("separation", 24)
 	panel.add_child(vbox)
 
-	var title := _make_label("Save yourself?", 42, Color.WHITE)
-	vbox.add_child(title)
+	# Top text box (configured in StoryConfig; switches to red CALL_REFUSE_TEXT on Refuse)
+	_phone_top_label = _make_label(StoryConfig.CALL_OFFER_TEXT, 34, Color.WHITE)
+	_phone_top_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vbox.add_child(_phone_top_label)
 
-	var btn_row := HBoxContainer.new()
-	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	btn_row.add_theme_constant_override("separation", 40)
-	vbox.add_child(btn_row)
+	# Subtitle text box (fixed prompt text)
+	_phone_sub_label = _make_label("What will you do?", 28, Color(0.9, 0.9, 0.9, 1.0))
+	_phone_sub_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vbox.add_child(_phone_sub_label)
 
-	var call_btn := _make_button("Call in", 32)
-	call_btn.pressed.connect(func() -> void:
-		hide_phone_prompt()
-		GameState.resolve_phone_prompt("call")
-	)
-	btn_row.add_child(call_btn)
+	_phone_btn_row = HBoxContainer.new()
+	_phone_btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_phone_btn_row.add_theme_constant_override("separation", 64)
+	vbox.add_child(_phone_btn_row)
 
-	var deny_btn := _make_button("Deny", 32)
-	deny_btn.pressed.connect(func() -> void:
+	_phone_agree_btn = _make_button("Agree", 34)
+	_phone_agree_btn.pressed.connect(_on_phone_agree_pressed)
+	_phone_btn_row.add_child(_phone_agree_btn)
+
+	_phone_refuse_btn = _make_button("Refuse", 34)
+	_phone_refuse_btn.pressed.connect(_on_phone_refuse_pressed)
+	_phone_btn_row.add_child(_phone_refuse_btn)
+
+
+func _reset_phone_prompt_ui() -> void:
+	_phone_top_label.text = StoryConfig.CALL_OFFER_TEXT
+	_phone_top_label.add_theme_color_override("font_color", Color.WHITE)
+	_phone_top_label.add_theme_font_size_override("font_size", 34)
+	_phone_sub_label.visible = true
+	_phone_btn_row.visible = true
+	_phone_agree_btn.disabled = false
+	_phone_refuse_btn.disabled = false
+
+
+func _on_phone_agree_pressed() -> void:
+	_phone_agree_btn.disabled = true
+	_phone_refuse_btn.disabled = true
+	hide_phone_prompt()
+	GameState.resolve_phone_prompt("call")
+
+
+func _on_phone_refuse_pressed() -> void:
+	_phone_agree_btn.disabled = true
+	_phone_refuse_btn.disabled = true
+	_phone_sub_label.visible = false
+	_phone_btn_row.visible = false
+	_phone_top_label.text = StoryConfig.CALL_REFUSE_TEXT
+	_phone_top_label.add_theme_color_override("font_color", Color(1.0, 0.22, 0.22, 1.0))
+	_phone_top_label.add_theme_font_size_override("font_size", 46)
+	await get_tree().create_timer(1.5).timeout
+	if _phone_backdrop.visible:
 		hide_phone_prompt()
 		GameState.resolve_phone_prompt("deny")
-	)
-	btn_row.add_child(deny_btn)
 
 
 func _build_web_end_overlay() -> void:
@@ -210,6 +247,7 @@ func hide_board() -> void:
 
 
 func show_phone_prompt() -> void:
+	_reset_phone_prompt_ui()
 	_phone_backdrop.visible = true
 
 

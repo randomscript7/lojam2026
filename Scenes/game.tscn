@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" uid="uid://2787ny8yydf0" path="res://Scenes/fade_layer.tscn" id="7_nb51f"]
 [ext_resource type="Texture2D" uid="uid://obxpftb2k576" path="res://assets/human-final/removed-floorboard-wo-screwdriver.png" id="8_exi56"]
 [ext_resource type="AudioStream" uid="uid://dr4o7v7cq51gd" path="res://assets/audio/MyTurn.wav" id="8_nnt18"]
+[ext_resource type="AudioStream" uid="uid://dt45wm2vn8epv" path="res://assets/audio/ringtone.mp3" id="8_ringtone"]
 [ext_resource type="Texture2D" uid="uid://bbcugs84d6ajf" path="res://assets/human-final/loose-floorboard.png" id="9_mg4q0"]
 [ext_resource type="Script" uid="uid://jipolf6euvxy" path="res://Scripts/no_floor_board.gd" id="10_22asu"]
 [ext_resource type="Texture2D" uid="uid://cv683xnose1j8" path="res://assets/human-final/removed-floorboard-w-screwdriver.png" id="10_vm72l"]
@@ -328,6 +329,9 @@ position = Vector2(-1482, 40)
 
 [node name="Music" type="AudioStreamPlayer" parent="Invisible_assets" unique_id=2062175105]
 stream = ExtResource("8_nnt18")
+
+[node name="Ringtone" type="AudioStreamPlayer" parent="Invisible_assets"]
+stream = ExtResource("8_ringtone")
 
 [node name="Inventory_Layer" parent="." unique_id=2114678969 instance=ExtResource("15_nnt18")]
 

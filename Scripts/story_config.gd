@@ -7,6 +7,12 @@ extends RefCounted
 
 const STARTING_DEATH_TOLL: int = 3
 
+## Text shown in the top box of the phone call prompt.
+const CALL_OFFER_TEXT: String = "You're offered your freedom, but only in exchange for a favour."
+
+## Red text replacing the top box when the player clicks "Refuse".
+const CALL_REFUSE_TEXT: String = "Then rot."
+
 ## Text shown in red when clicking the yellow note under the loose floorboard:
 ## Subtitle displays: "It reads: <FLOOR_NOTE_TEXT>"
 const FLOOR_NOTE_TEXT: String = "Don't trust the phone. Hide everything under the mattress."

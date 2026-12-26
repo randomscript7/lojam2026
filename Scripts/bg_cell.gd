@@ -37,7 +37,16 @@ func _on_input_event(_viewport, event: InputEvent, shape_idx: int) -> void:
 	var clicked: Node = shape_owner_get_owner(owner_id)
 
 	match clicked:
+		phone_collision:
+			GameState.request_phone_prompt()
+
+		plaque_collision:
+			GameState.navigate_to_view("plaque", plaque_mark.global_position, duration)
+
 		floor_collision:
+			if GameState.phone_ringing:
+				GameState.show_subtitle("The phone is ringing... I should answer it.", 2.2)
+				return
 			if GameState.current_level >= 2:
 				GameState.show_subtitle("It's of no use to me.", 2.2)
 				return
@@ -49,6 +58,9 @@ func _on_input_event(_viewport, event: InputEvent, shape_idx: int) -> void:
 				GameState.navigate_to_view("floor", open_floor_screw_less_mark.global_position, duration)
 
 		vent_collision:
+			if GameState.phone_ringing:
+				GameState.show_subtitle("The phone is ringing... I should answer it.", 2.2)
+				return
 			if GameState.current_level >= 3:
 				GameState.show_subtitle("It's of no use to me.", 2.2)
 				return
@@ -59,14 +71,11 @@ func _on_input_event(_viewport, event: InputEvent, shape_idx: int) -> void:
 			else:
 				GameState.navigate_to_view("vent", open_vent_keyless_mark.global_position, duration)
 
-		plaque_collision:
-			GameState.navigate_to_view("plaque", plaque_mark.global_position, duration)
-
 		door_collision:
+			if GameState.phone_ringing:
+				GameState.show_subtitle("The phone is ringing... I should answer it.", 2.2)
+				return
 			GameState.navigate_to_view("doorway", door_way_mark.global_position, duration)
-
-		phone_collision:
-			GameState.request_phone_prompt()
 
 		bed_collision:
 			GameState.interact_with_bed()
