@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bccioe0hoodqp"
-path="res://.godot/imported/souls-lost.png-9ce91fa90822227244f2c3ac7115e30b.ctex"
+uid="uid://b7aoai5vcomyx"
+path="res://.godot/imported/SoulsLost2.png-26998934b4247a2fab0b072d6cd40143.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/human-final/souls-lost.png"
-dest_files=["res://.godot/imported/souls-lost.png-9ce91fa90822227244f2c3ac7115e30b.ctex"]
+source_file="res://assets/human-final/SoulsLost2.png"
+dest_files=["res://.godot/imported/SoulsLost2.png-26998934b4247a2fab0b072d6cd40143.ctex"]
 
 [params]
 

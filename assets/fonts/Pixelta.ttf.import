@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://f3r1geq5okr3"
-path="res://.godot/imported/BadScript-Regular.ttf-ac406a755d5cbd57914a49ea6a04029d.fontdata"
+uid="uid://7fflg4g3c2e4"
+path="res://.godot/imported/Pixelta.ttf-58f01370be0d0fadb7e6076540908677.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/Bad_Script/BadScript-Regular.ttf"
-dest_files=["res://.godot/imported/BadScript-Regular.ttf-ac406a755d5cbd57914a49ea6a04029d.fontdata"]
+source_file="res://assets/fonts/Pixelta.ttf"
+dest_files=["res://.godot/imported/Pixelta.ttf-58f01370be0d0fadb7e6076540908677.fontdata"]
 
 [params]
 
