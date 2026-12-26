@@ -24,5 +24,5 @@ This game was a submission for [LoJam2026](https://itch.io/jam/lojam-2026/rate/5
 ## AI Disclosure
 
 - **Sprites:** All human-made pixel art.
-- **Audio:** Theme *"Who's Next"* is an original human-made composition for this game; other SFX was sourced online.
+- **Audio:** Theme *"My Turn"* is an original human-made composition for this game; other SFX was sourced online.
 - **Code:** Much of the code in the final version of the game was written with AI.
