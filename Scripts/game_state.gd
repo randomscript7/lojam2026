@@ -15,10 +15,11 @@ enum Mode {
 }
 
 const HIDE_DURATION: float = 20.0
+const MUSIC_LOOP_BREAK: float = 5.0
 
 signal inventory_changed
 signal lives_lost_changed(new_count: int)
-signal subtitle_requested(text: String, duration: float)
+signal subtitle_requested(text: String, duration: float, is_bbcode: bool)
 signal hide_timer_started(total_seconds: float)
 signal hide_timer_stopped
 signal board_active_changed(active: bool)
@@ -43,6 +44,10 @@ var is_sequence_running: bool = false
 var phone_prompt_open: bool = false
 
 var hide_timer: Timer
+var music_loop_timer: Timer
+var _music_player: AudioStreamPlayer
+var _music_active: bool = false
+
 var _screwdriver_icon: AtlasTexture
 var _key_icon: AtlasTexture
 
@@ -55,6 +60,13 @@ func _ready() -> void:
 	hide_timer.timeout.connect(_on_hide_timeout)
 	add_child(hide_timer)
 
+	music_loop_timer = Timer.new()
+	music_loop_timer.one_shot = true
+	music_loop_timer.wait_time = MUSIC_LOOP_BREAK
+	music_loop_timer.process_mode = Node.PROCESS_MODE_PAUSABLE
+	music_loop_timer.timeout.connect(_on_music_loop_timer_timeout)
+	add_child(music_loop_timer)
+
 	_screwdriver_icon = _make_atlas("res://assets/human-final/screwdriver-only.png", Rect2(56, 40, 16, 48))
 	_key_icon = _make_atlas("res://assets/human-final/key.png", Rect2(50, 58, 28, 12))
 
@@ -65,6 +77,48 @@ func _make_atlas(path: String, region: Rect2) -> AtlasTexture:
 	atlas.region = region
 	return atlas
 
+
+# --- Music Lifecycle (starts on Deny, loops with 5s break, stops on death/call/menu) ---
+
+func register_music_player(player: AudioStreamPlayer) -> void:
+	if _music_player and _music_player.finished.is_connected(_on_music_finished):
+		_music_player.finished.disconnect(_on_music_finished)
+	_music_player = player
+	if _music_player:
+		_music_player.finished.connect(_on_music_finished)
+
+
+func start_music() -> void:
+	if _music_active:
+		return
+	_music_active = true
+	music_loop_timer.stop()
+	if _music_player:
+		_music_player.volume_db = 0.0
+		if not _music_player.playing:
+			_music_player.play()
+
+
+func stop_music() -> void:
+	_music_active = false
+	if music_loop_timer:
+		music_loop_timer.stop()
+	if _music_player and _music_player.playing:
+		_music_player.stop()
+
+
+func _on_music_finished() -> void:
+	if _music_active:
+		music_loop_timer.start(MUSIC_LOOP_BREAK)
+
+
+func _on_music_loop_timer_timeout() -> void:
+	if _music_active and _music_player and not _music_player.playing:
+		_music_player.volume_db = 0.0
+		_music_player.play()
+
+
+# --- Queries ---
 
 func is_holding_screwdriver() -> bool:
 	return screwdriver_state == ItemState.HELD
@@ -93,8 +147,13 @@ func get_carried_items() -> Array[Dictionary]:
 	return items
 
 
-func show_subtitle(text: String, duration: float = 2.4) -> void:
-	subtitle_requested.emit(text, duration)
+func show_subtitle(text: String, duration: float = 2.4, is_bbcode: bool = false) -> void:
+	subtitle_requested.emit(text, duration, is_bbcode)
+
+
+func read_floor_note() -> void:
+	var note_bbcode := "It reads: [color=#ff3b3b]%s[/color]" % StoryConfig.FLOOR_NOTE_TEXT
+	show_subtitle(note_bbcode, 3.6, true)
 
 
 func set_current_view(view_name: String) -> void:
@@ -177,15 +236,10 @@ func set_hide_timer_paused(paused: bool) -> void:
 		hide_timer.paused = paused
 
 
-func ensure_music_playing() -> void:
-	var music := get_tree().get_first_node_in_group("music") as AudioStreamPlayer
-	if music:
-		music.volume_db = 0.0
-		if not music.playing:
-			music.play()
-
+# --- Menu & Round Flow ---
 
 func initialize_at_menu() -> void:
+	stop_music()
 	is_sequence_running = false
 	_set_input_locked(true)
 	reset_full_run(true)
@@ -200,9 +254,9 @@ func initialize_at_menu() -> void:
 func start_game_from_menu() -> void:
 	if is_sequence_running:
 		return
+	stop_music()
 	is_sequence_running = true
 	_set_input_locked(true)
-	ensure_music_playing()
 	reset_full_run(true)
 	_set_mode(Mode.BOARD)
 
@@ -216,6 +270,7 @@ func start_game_from_menu() -> void:
 
 func return_to_main_menu() -> void:
 	get_tree().paused = false
+	stop_music()
 	stop_hide_timer()
 	is_sequence_running = true
 	_set_input_locked(true)
@@ -249,14 +304,15 @@ func _run_round_intro() -> void:
 		)
 		board.hide_board()
 
-	# Zoom out from the Souls Lost plaque into the cell, then prompt "Save yourself?" inside the cell.
-	await _camera_zoom_out_to("CellMark", 0.4)
+	# Longer beat before zooming out from the Souls Lost plaque into the cell.
+	await get_tree().create_timer(0.6).timeout
+	await _camera_zoom_out_to("CellMark", 0.45)
 	set_current_view("cell")
 	_set_mode(Mode.PLAYING)
 	_set_input_locked(false)
 	is_sequence_running = false
 
-	# Show the initial round "Save yourself?" prompt inside the cell.
+	# Show the initial round "Save yourself?" prompt over the cell.
 	request_phone_prompt()
 
 
@@ -368,6 +424,8 @@ func resolve_phone_prompt(choice: String) -> void:
 		trigger_call_in(true)
 	else:
 		set_hide_timer_paused(false)
+		# Music starts once the player denies the call and enters gameplay.
+		start_music()
 
 
 # --- Round Outcomes ---
@@ -388,6 +446,7 @@ func trigger_step_succeeded(hidden_item_name: String) -> void:
 	show_subtitle("I've hidden the %s." % hidden_item_name, 1.4)
 	await get_tree().create_timer(1.7).timeout
 
+	stop_music()
 	_set_mode(Mode.BOARD)
 	await _play_silhouette_flash()
 	await _camera_to("PlaqueMark", 0.3, true)
@@ -410,6 +469,7 @@ func _on_hide_timeout() -> void:
 	if is_sequence_running or mode != Mode.PLAYING:
 		return
 	is_sequence_running = true
+	stop_music()
 	stop_hide_timer()
 	phone_prompt_open = false
 	_set_input_locked(true)
@@ -441,6 +501,7 @@ func trigger_call_in(from_cell: bool = true) -> void:
 	if is_sequence_running:
 		return
 	is_sequence_running = true
+	stop_music()
 	stop_hide_timer()
 	phone_prompt_open = false
 	_set_input_locked(true)
@@ -492,18 +553,18 @@ func trigger_victory() -> void:
 		await board.play_victory_sequence(lives_lost)
 
 	# Fade music down gently alongside final fade to black.
-	var music := get_tree().get_first_node_in_group("music") as AudioStreamPlayer
-	if music and music.playing:
+	_music_active = false
+	music_loop_timer.stop()
+	if _music_player and _music_player.playing:
 		var music_tween := create_tween()
-		music_tween.tween_property(music, "volume_db", -40.0, 1.5)
+		music_tween.tween_property(_music_player, "volume_db", -40.0, 1.5)
 
 	var fade := get_tree().get_first_node_in_group("fade")
 	if fade:
 		await fade.fade_out(1.5)
 
+	stop_music()
 	if OS.has_feature("web"):
-		if music:
-			music.stop()
 		if board:
 			board.show_web_end_screen()
 	else:

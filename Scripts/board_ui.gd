@@ -2,7 +2,6 @@ extends CanvasLayer
 
 const PIXELTA_FONT: FontFile = preload("res://assets/fonts/Pixelta.ttf")
 
-var _wide_toll_font: FontVariation
 var _frame_root: Control
 var _content_box: VBoxContainer
 
@@ -14,23 +13,19 @@ func _ready() -> void:
 	add_to_group("board_ui")
 	layer = 20
 	process_mode = Node.PROCESS_MODE_PAUSABLE
-
-	_wide_toll_font = FontVariation.new()
-	_wide_toll_font.base_font = PIXELTA_FONT
-	_wide_toll_font.variation_transform = Transform2D(Vector2(1.75, 0.0), Vector2(0.0, 1.0), Vector2.ZERO)
-
 	_build_ui()
 	GameState.phone_prompt_requested.connect(show_phone_prompt)
 
 
 func _build_ui() -> void:
-	# Fitted inside the exact black interior screen of SoulsLost2.png.
+	# Exact pixel-counted inner black screen bounds of SoulsLost2.png on 1152x648:
+	# x = [0.2013 .. 0.8438] (center 0.5225), y = [0.3400 .. 0.7867] (center 0.5633).
 	_frame_root = Control.new()
 	_frame_root.name = "BoardFrame"
-	_frame_root.anchor_left = 0.202
-	_frame_root.anchor_top = 0.330
-	_frame_root.anchor_right = 0.848
-	_frame_root.anchor_bottom = 0.785
+	_frame_root.anchor_left = 0.2013
+	_frame_root.anchor_top = 0.3400
+	_frame_root.anchor_right = 0.8438
+	_frame_root.anchor_bottom = 0.7867
 	_frame_root.offset_left = 0.0
 	_frame_root.offset_top = 0.0
 	_frame_root.offset_right = 0.0
@@ -42,8 +37,8 @@ func _build_ui() -> void:
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	margin.add_theme_constant_override("margin_left", 16)
 	margin.add_theme_constant_override("margin_right", 16)
-	margin.add_theme_constant_override("margin_top", 10)
-	margin.add_theme_constant_override("margin_bottom", 10)
+	margin.add_theme_constant_override("margin_top", 8)
+	margin.add_theme_constant_override("margin_bottom", 8)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_frame_root.add_child(margin)
 
@@ -59,10 +54,11 @@ func _build_ui() -> void:
 
 
 func _build_phone_prompt() -> void:
+	# 40% opacity overlay so the cell remains clearly visible behind the call-in prompt.
 	_phone_backdrop = ColorRect.new()
 	_phone_backdrop.name = "PhonePromptOverlay"
 	_phone_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_phone_backdrop.color = Color(0.0, 0.0, 0.0, 0.72)
+	_phone_backdrop.color = Color(0.0, 0.0, 0.0, 0.40)
 	_phone_backdrop.visible = false
 	_phone_backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_phone_backdrop)
@@ -73,8 +69,8 @@ func _build_phone_prompt() -> void:
 
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.06, 0.06, 0.96)
-	style.border_color = Color(0.75, 0.75, 0.75, 1.0)
+	style.bg_color = Color(0.04, 0.04, 0.04, 0.40)
+	style.border_color = Color(0.85, 0.85, 0.85, 0.85)
 	style.set_border_width_all(3)
 	style.set_content_margin_all(28)
 	panel.add_theme_stylebox_override("panel", style)
@@ -160,16 +156,30 @@ func _make_label(text: String, font_size: int, color: Color = Color.WHITE) -> La
 	return lbl
 
 
-func _make_giant_toll_label(value: int, color: Color = Color.WHITE) -> Label:
+func _add_giant_toll(value: int, color: Color = Color.WHITE) -> Label:
+	# CenterContainer keeps the Label's size tight to the glyph bounds; scaling
+	# symmetrically around its center pivot keeps the wide number dead-center
+	# without FontVariation's rightward advance offset.
+	var center := CenterContainer.new()
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
 	var lbl := Label.new()
 	lbl.text = str(value)
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	lbl.add_theme_font_override("font", _wide_toll_font)
-	lbl.add_theme_font_size_override("font_size", 215)
+	lbl.add_theme_font_override("font", PIXELTA_FONT)
+	lbl.add_theme_font_size_override("font_size", 211)
 	lbl.add_theme_color_override("font_color", color)
+	lbl.scale = Vector2(1.70, 1.0)
+	lbl.resized.connect(func() -> void:
+		lbl.pivot_offset = lbl.size * 0.5
+	)
+
+	center.add_child(lbl)
+	_content_box.add_child(center)
+	lbl.set_deferred("pivot_offset", lbl.get_combined_minimum_size() * 0.5)
 	return lbl
 
 
@@ -240,14 +250,12 @@ func _on_quit_pressed() -> void:
 
 func play_menu_to_toll_intro(start_toll: int) -> void:
 	_frame_root.visible = true
-	# Fade out menu buttons
 	var fade_out_tween := create_tween()
 	fade_out_tween.tween_property(_content_box, "modulate:a", 0.0, 0.45)
 	await fade_out_tween.finished
 
-	# Replace with the giant wide white death toll number
 	_clear_content()
-	_content_box.add_child(_make_giant_toll_label(start_toll, Color.WHITE))
+	_add_giant_toll(start_toll, Color.WHITE)
 
 	var fade_in_tween := create_tween()
 	fade_in_tween.tween_property(_content_box, "modulate:a", 1.0, 0.5)
@@ -271,13 +279,14 @@ func play_victim_card(victim_name: String, victim_date: String) -> void:
 	_content_box.add_child(date_lbl)
 
 	var in_tween := create_tween()
-	in_tween.tween_property(_content_box, "modulate:a", 1.0, 0.45)
+	in_tween.tween_property(_content_box, "modulate:a", 1.0, 0.5)
 	await in_tween.finished
 
-	await get_tree().create_timer(1.6).timeout
+	# Longer readable hold on the victim's name and date before switching to the cell.
+	await get_tree().create_timer(3.0).timeout
 
 	var out_tween := create_tween()
-	out_tween.tween_property(_content_box, "modulate:a", 0.0, 0.35)
+	out_tween.tween_property(_content_box, "modulate:a", 0.0, 0.4)
 	await out_tween.finished
 
 
@@ -300,10 +309,9 @@ func play_death_outcome(message: String, old_toll: int, new_toll: int) -> void:
 	words_out.tween_property(_content_box, "modulate:a", 0.0, 0.3)
 	await words_out.finished
 
-	# Step 2: Words are REPLACED by the giant wide death toll number incrementing
+	# Step 2: Words are REPLACED by the centered wide death toll number incrementing
 	_clear_content()
-	var toll_lbl := _make_giant_toll_label(old_toll, Color.WHITE)
-	_content_box.add_child(toll_lbl)
+	var toll_lbl := _add_giant_toll(old_toll, Color.WHITE)
 
 	var toll_in := create_tween()
 	toll_in.tween_property(_content_box, "modulate:a", 1.0, 0.35)
@@ -312,6 +320,7 @@ func play_death_outcome(message: String, old_toll: int, new_toll: int) -> void:
 	await get_tree().create_timer(0.6).timeout
 
 	toll_lbl.text = str(new_toll)
+	toll_lbl.set_deferred("pivot_offset", toll_lbl.get_combined_minimum_size() * 0.5)
 	var flash := create_tween()
 	flash.tween_property(toll_lbl, "modulate", Color(1.0, 0.35, 0.35, 1.0), 0.12)
 	flash.tween_property(toll_lbl, "modulate", Color.WHITE, 0.35)
@@ -345,10 +354,9 @@ func play_call_outcome(headline: String, old_toll: int, new_toll: int) -> void:
 	mid_out.tween_property(_content_box, "modulate:a", 0.0, 0.3)
 	await mid_out.finished
 
-	# Step 2: Headline is REPLACED by the giant wide death toll counting up
+	# Step 2: Headline is REPLACED by the centered wide death toll counting up
 	_clear_content()
-	var toll_lbl := _make_giant_toll_label(old_toll, Color.WHITE)
-	_content_box.add_child(toll_lbl)
+	var toll_lbl := _add_giant_toll(old_toll, Color.WHITE)
 
 	var mid_in := create_tween()
 	mid_in.tween_property(_content_box, "modulate:a", 1.0, 0.35)
@@ -360,6 +368,7 @@ func play_call_outcome(headline: String, old_toll: int, new_toll: int) -> void:
 	var step_delay: float = clampf(1.2 / float(steps), 0.04, 0.18)
 	for current in range(old_toll + 1, new_toll + 1):
 		toll_lbl.text = str(current)
+		toll_lbl.set_deferred("pivot_offset", toll_lbl.get_combined_minimum_size() * 0.5)
 		await get_tree().create_timer(step_delay).timeout
 
 	await get_tree().create_timer(1.2).timeout
@@ -388,10 +397,9 @@ func play_victory_sequence(final_toll: int) -> void:
 	words_out.tween_property(_content_box, "modulate:a", 0.0, 0.35)
 	await words_out.finished
 
-	# Step 2: REPLACED by the giant wide death toll, which flickers and grays out
+	# Step 2: REPLACED by the centered wide death toll, which flickers and grays out
 	_clear_content()
-	var toll_lbl := _make_giant_toll_label(final_toll, Color.WHITE)
-	_content_box.add_child(toll_lbl)
+	var toll_lbl := _add_giant_toll(final_toll, Color.WHITE)
 
 	var toll_in := create_tween()
 	toll_in.tween_property(_content_box, "modulate:a", 1.0, 0.45)

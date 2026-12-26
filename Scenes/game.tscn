@@ -61,7 +61,10 @@ size = Vector2(640, 56)
 size = Vector2(160, 270)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4xlig"]
-size = Vector2(120, 210)
+size = Vector2(120, 170)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_note"]
+size = Vector2(106, 84)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_p05ho"]
 size = Vector2(640, 56)
@@ -87,12 +90,12 @@ script = ExtResource("1_7nbq1")
 [node name="Score_label" type="Label" parent="Lives_lost" unique_id=1930318015]
 z_index = 1
 offset_left = -186.0
-offset_top = -610.0
-offset_right = 222.0
-offset_bottom = -396.0
+offset_top = -604.0
+offset_right = 225.0
+offset_bottom = -397.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_pixelta")
-theme_override_font_sizes/font_size = 84
+theme_override_font_sizes/font_size = 151
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -207,6 +210,10 @@ shape = SubResource("RectangleShape2D_pxrp8")
 position = Vector2(-1464, -554)
 shape = SubResource("RectangleShape2D_4xlig")
 
+[node name="Note_collision" type="CollisionShape2D" parent="Areas/FloorBoard_Open"]
+position = Vector2(-1482, -432)
+shape = SubResource("RectangleShape2D_note")
+
 [node name="Open_floor_screwLess" type="Area2D" parent="Areas" unique_id=1387847436]
 script = ExtResource("12_fkdbe")
 
@@ -222,6 +229,10 @@ position = Vector2(-2154, -505)
 [node name="Cell_moveF" type="CollisionShape2D" parent="Areas/Open_floor_screwLess" unique_id=1978842342]
 position = Vector2(-2149, -300)
 shape = SubResource("RectangleShape2D_p05ho")
+
+[node name="Note_collision" type="CollisionShape2D" parent="Areas/Open_floor_screwLess"]
+position = Vector2(-2167, -400)
+shape = SubResource("RectangleShape2D_note")
 
 [node name="Plaque" type="Area2D" parent="Areas" unique_id=1433253899]
 script = ExtResource("5_rfjv2")

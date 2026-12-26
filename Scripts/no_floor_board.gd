@@ -7,6 +7,7 @@ extends Area2D
 
 @onready var cell_move_f: CollisionShape2D = $Cell_moveF
 @onready var get_screw_driver: CollisionShape2D = $getScrewDriver
+@onready var note_collision: CollisionShape2D = $Note_collision
 
 
 func _ready() -> void:
@@ -25,6 +26,8 @@ func _on_input_event(_viewport, event: InputEvent, shape_idx: int) -> void:
 
 	if clicked == cell_move_f:
 		GameState.navigate_to_view("cell", cell_mark.global_position, duration)
+	elif clicked == note_collision:
+		GameState.read_floor_note()
 	elif clicked == get_screw_driver and GameState.screwdriver_state == GameState.ItemState.UNFOUND:
 		GameState.pickup_screwdriver()
 		GameState.navigate_to_view("floor", open_floor_screw_less_mark.global_position, duration)

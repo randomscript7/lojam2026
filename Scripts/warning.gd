@@ -5,7 +5,7 @@ const PIXELTA_FONT: FontFile = preload("res://assets/fonts/Pixelta.ttf")
 var _countdown_panel: PanelContainer
 var _countdown_label: Label
 var _subtitle_panel: PanelContainer
-var _subtitle_label: Label
+var _subtitle_label: RichTextLabel
 var _subtitle_tween: Tween
 var _bottom_arrow: Control
 
@@ -34,7 +34,6 @@ class BottomNavArrow extends BaseButton:
 		var mid_x: float = w * 0.5
 		var thickness: float = 9.0
 
-		# Very wide, shallow downward-pointing translucent chevron arrow.
 		var pts := PackedVector2Array([
 			Vector2(pad_x, top_y),
 			Vector2(mid_x, tip_y - thickness),
@@ -100,14 +99,14 @@ func _build_hud() -> void:
 	_countdown_label.add_theme_color_override("font_color", Color(1.0, 0.35, 0.35, 1.0))
 	_countdown_panel.add_child(_countdown_label)
 
-	# Bottom-center subtitle bar positioned cleanly above the bottom navigation arrow
+	# Bottom-center subtitle bar (BBCode-enabled for colored note text)
 	_subtitle_panel = PanelContainer.new()
 	_subtitle_panel.name = "SubtitlePanel"
-	_subtitle_panel.anchor_left = 0.15
-	_subtitle_panel.anchor_right = 0.85
+	_subtitle_panel.anchor_left = 0.12
+	_subtitle_panel.anchor_right = 0.88
 	_subtitle_panel.anchor_top = 1.0
 	_subtitle_panel.anchor_bottom = 1.0
-	_subtitle_panel.offset_top = -126.0
+	_subtitle_panel.offset_top = -132.0
 	_subtitle_panel.offset_bottom = -64.0
 	_subtitle_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_subtitle_panel.visible = false
@@ -118,14 +117,17 @@ func _build_hud() -> void:
 	_subtitle_panel.add_theme_stylebox_override("panel", sub_style)
 	add_child(_subtitle_panel)
 
-	_subtitle_label = Label.new()
-	_subtitle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_subtitle_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_subtitle_label = RichTextLabel.new()
+	_subtitle_label.bbcode_enabled = true
+	_subtitle_label.fit_content = true
+	_subtitle_label.scroll_active = false
 	_subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_subtitle_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_subtitle_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_subtitle_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_subtitle_label.add_theme_font_override("font", PIXELTA_FONT)
-	_subtitle_label.add_theme_font_size_override("font_size", 26)
-	_subtitle_label.add_theme_color_override("font_color", Color.WHITE)
+	_subtitle_label.add_theme_font_override("normal_font", PIXELTA_FONT)
+	_subtitle_label.add_theme_font_size_override("normal_font_size", 26)
+	_subtitle_label.add_theme_color_override("default_color", Color.WHITE)
 	_subtitle_panel.add_child(_subtitle_label)
 
 	# Translucent very wide bottom navigation arrow
@@ -180,12 +182,15 @@ func _on_mode_changed(new_mode: int) -> void:
 	_refresh_nav_arrow()
 
 
-func _on_subtitle_requested(text: String, duration: float) -> void:
+func _on_subtitle_requested(text: String, duration: float, is_bbcode: bool = false) -> void:
 	if GameState.mode != GameState.Mode.PLAYING:
 		return
 	if _subtitle_tween and _subtitle_tween.is_running():
 		_subtitle_tween.kill()
-	_subtitle_label.text = text
+	if is_bbcode:
+		_subtitle_label.text = "[center]%s[/center]" % text
+	else:
+		_subtitle_label.text = "[center]%s[/center]" % text.replace("[", "[lb]")
 	_subtitle_panel.modulate.a = 0.0
 	_subtitle_panel.visible = true
 
@@ -197,5 +202,5 @@ func _on_subtitle_requested(text: String, duration: float) -> void:
 
 
 func show_text(text: String, duration: float = 2.0) -> void:
-	_on_subtitle_requested(text, duration)
+	_on_subtitle_requested(text, duration, false)
 	await get_tree().create_timer(duration + 0.5).timeout

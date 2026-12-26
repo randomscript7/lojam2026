@@ -1,10 +1,15 @@
 class_name StoryConfig
 extends RefCounted
 
-## Editable configuration for victims (name + date) and call-in newspaper headlines.
+## Editable configuration for victims (name + date), call-in newspaper headlines,
+## and the note hidden beneath the loose floorboard.
 ## Add, remove, or edit entries freely — the game handles any number of victims/call-ins.
 
 const STARTING_DEATH_TOLL: int = 3
+
+## Text shown in red when clicking the yellow note under the loose floorboard:
+## Subtitle displays: "It reads: <FLOOR_NOTE_TEXT>"
+const FLOOR_NOTE_TEXT: String = "Don't trust the phone. Hide everything under the mattress."
 
 ## Shown on the Souls Lost plaque at the start of every round.
 ## Every death or call-in advances to the next victim in this list.
@@ -50,7 +55,6 @@ const HEADLINES: Array[Dictionary] = [
 static func get_victim(index: int) -> Dictionary:
 	if index >= 0 and index < VICTIMS.size():
 		return VICTIMS[index]
-	# Graceful fallback if the player plays through more victims than listed above.
 	var extra_num: int = index + 1
 	var fallback_year: int = 2026 + (index - VICTIMS.size())
 	return {
