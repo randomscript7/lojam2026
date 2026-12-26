@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://2787ny8yydf0"]
+
+[ext_resource type="Script" uid="uid://b3eep6ekgwh0y" path="res://Scipts/Fade_effect.gd" id="1_gymle"]
+
+[node name="Fade_layer" type="CanvasLayer" unique_id=445090916]
+script = ExtResource("1_gymle")
+
+[node name="FadeRect" type="ColorRect" parent="." unique_id=1745749449]
+modulate = Color(1, 1, 1, 0.003921569)
+anchors_preset = -1
+anchor_left = 1.1060001
+anchor_top = 1.4050001
+anchor_right = 1.636
+anchor_bottom = 1.8800001
+offset_left = -1264.112
+offset_top = -916.44006
+offset_right = -722.672
+offset_bottom = -576.2401
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.012617188, 0.012617188, 0.012617188, 1)
