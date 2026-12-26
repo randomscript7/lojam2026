@@ -24,11 +24,7 @@ func _on_input_event(_viewport, event: InputEvent, shape_idx: int) -> void:
 	var clicked: Node = shape_owner_get_owner(owner_id)
 
 	if clicked == cell_move_f:
-		_move_camera(cell_mark)
+		GameState.navigate_to_view("cell", cell_mark.global_position, duration)
 	elif clicked == get_screw_driver and GameState.screwdriver_state == GameState.ItemState.UNFOUND:
 		GameState.pickup_screwdriver()
-		_move_camera(open_floor_screw_less_mark)
-
-
-func _move_camera(mark: Marker2D) -> void:
-	get_tree().call_group("camera", "go_to", mark.global_position, duration)
+		GameState.navigate_to_view("floor", open_floor_screw_less_mark.global_position, duration)

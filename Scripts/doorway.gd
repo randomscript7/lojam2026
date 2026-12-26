@@ -22,13 +22,9 @@ func _on_input_event(_viewport, event: InputEvent, shape_idx: int) -> void:
 	var clicked: Node = shape_owner_get_owner(owner_id)
 
 	if clicked == cell_move_d:
-		_move_camera(cell_mark)
+		GameState.navigate_to_view("cell", cell_mark.global_position, duration)
 	elif clicked == lock:
-		if GameState.current_level == 3 and GameState.is_holding_lockpick():
+		if GameState.current_level == 3 and GameState.is_holding_key():
 			GameState.trigger_victory()
 		else:
 			GameState.show_subtitle("It's locked tight.", 2.2)
-
-
-func _move_camera(mark: Marker2D) -> void:
-	get_tree().call_group("camera", "go_to", mark.global_position, duration)

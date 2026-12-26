@@ -21,8 +21,4 @@ func _on_input_event(_viewport, event: InputEvent, shape_idx: int) -> void:
 	var clicked: Node = shape_owner_get_owner(owner_id)
 
 	if clicked == cell_move_f:
-		_move_camera(cell_mark)
-
-
-func _move_camera(mark: Marker2D) -> void:
-	get_tree().call_group("camera", "go_to", mark.global_position, duration)
+		GameState.navigate_to_view("cell", cell_mark.global_position, duration)

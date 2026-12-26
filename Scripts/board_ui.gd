@@ -2,8 +2,7 @@ extends CanvasLayer
 
 const PIXELTA_FONT: FontFile = preload("res://assets/fonts/Pixelta.ttf")
 
-signal _choice_made(choice: String)
-
+var _wide_toll_font: FontVariation
 var _frame_root: Control
 var _content_box: VBoxContainer
 
@@ -15,13 +14,17 @@ func _ready() -> void:
 	add_to_group("board_ui")
 	layer = 20
 	process_mode = Node.PROCESS_MODE_PAUSABLE
+
+	_wide_toll_font = FontVariation.new()
+	_wide_toll_font.base_font = PIXELTA_FONT
+	_wide_toll_font.variation_transform = Transform2D(Vector2(1.75, 0.0), Vector2(0.0, 1.0), Vector2.ZERO)
+
 	_build_ui()
 	GameState.phone_prompt_requested.connect(show_phone_prompt)
 
 
 func _build_ui() -> void:
-	# Positioned inside the exact black interior screen of SoulsLost2.png
-	# when framed by Camera2D at PlaqueMark.
+	# Fitted inside the exact black interior screen of SoulsLost2.png.
 	_frame_root = Control.new()
 	_frame_root.name = "BoardFrame"
 	_frame_root.anchor_left = 0.202
@@ -37,10 +40,10 @@ func _build_ui() -> void:
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 24)
-	margin.add_theme_constant_override("margin_right", 24)
-	margin.add_theme_constant_override("margin_top", 18)
-	margin.add_theme_constant_override("margin_bottom", 18)
+	margin.add_theme_constant_override("margin_left", 16)
+	margin.add_theme_constant_override("margin_right", 16)
+	margin.add_theme_constant_override("margin_top", 10)
+	margin.add_theme_constant_override("margin_bottom", 10)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_frame_root.add_child(margin)
 
@@ -59,7 +62,7 @@ func _build_phone_prompt() -> void:
 	_phone_backdrop = ColorRect.new()
 	_phone_backdrop.name = "PhonePromptOverlay"
 	_phone_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_phone_backdrop.color = Color(0.0, 0.0, 0.0, 0.75)
+	_phone_backdrop.color = Color(0.0, 0.0, 0.0, 0.72)
 	_phone_backdrop.visible = false
 	_phone_backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_phone_backdrop)
@@ -157,6 +160,19 @@ func _make_label(text: String, font_size: int, color: Color = Color.WHITE) -> La
 	return lbl
 
 
+func _make_giant_toll_label(value: int, color: Color = Color.WHITE) -> Label:
+	var lbl := Label.new()
+	lbl.text = str(value)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	lbl.add_theme_font_override("font", _wide_toll_font)
+	lbl.add_theme_font_size_override("font_size", 215)
+	lbl.add_theme_color_override("font_color", color)
+	return lbl
+
+
 func _make_button(text: String, font_size: int) -> Button:
 	var btn := Button.new()
 	btn.text = text
@@ -203,14 +219,14 @@ func show_main_menu() -> void:
 	_frame_root.visible = true
 	_content_box.modulate = Color(1.0, 1.0, 1.0, 1.0)
 
-	var play_btn := _make_button("Play Game", 44)
+	var play_btn := _make_button("Play Game", 48)
 	play_btn.pressed.connect(func() -> void:
 		play_btn.disabled = true
 		GameState.start_game_from_menu()
 	)
 	_content_box.add_child(play_btn)
 
-	var quit_btn := _make_button("Quit", 38)
+	var quit_btn := _make_button("Quit", 40)
 	quit_btn.pressed.connect(_on_quit_pressed)
 	_content_box.add_child(quit_btn)
 
@@ -229,10 +245,9 @@ func play_menu_to_toll_intro(start_toll: int) -> void:
 	fade_out_tween.tween_property(_content_box, "modulate:a", 0.0, 0.45)
 	await fade_out_tween.finished
 
-	# Reveal the starting death toll in white inside the Souls Lost frame
+	# Replace with the giant wide white death toll number
 	_clear_content()
-	var toll_label := _make_label(str(start_toll), 96, Color.WHITE)
-	_content_box.add_child(toll_label)
+	_content_box.add_child(_make_giant_toll_label(start_toll, Color.WHITE))
 
 	var fade_in_tween := create_tween()
 	fade_in_tween.tween_property(_content_box, "modulate:a", 1.0, 0.5)
@@ -245,80 +260,64 @@ func play_menu_to_toll_intro(start_toll: int) -> void:
 	await out_tween.finished
 
 
-func show_victim_intro(victim_name: String, victim_date: String, _death_toll: int) -> String:
+func play_victim_card(victim_name: String, victim_date: String) -> void:
 	_clear_content()
 	_frame_root.visible = true
 	_content_box.modulate = Color(1.0, 1.0, 1.0, 0.0)
 
-	var name_lbl := _make_label(victim_name, 42, Color.WHITE)
-	var date_lbl := _make_label(victim_date, 26, Color(0.8, 0.8, 0.8, 1.0))
-	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(0, 8)
-	var prompt_lbl := _make_label("Save yourself?", 34, Color.WHITE)
-
-	var btn_row := HBoxContainer.new()
-	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	btn_row.add_theme_constant_override("separation", 48)
-
-	var call_btn := _make_button("Call in", 32)
-	var deny_btn := _make_button("Deny", 32)
-
-	call_btn.pressed.connect(func() -> void:
-		call_btn.disabled = true
-		deny_btn.disabled = true
-		_choice_made.emit("call")
-	)
-	deny_btn.pressed.connect(func() -> void:
-		call_btn.disabled = true
-		deny_btn.disabled = true
-		_choice_made.emit("deny")
-	)
-
-	btn_row.add_child(call_btn)
-	btn_row.add_child(deny_btn)
-
+	var name_lbl := _make_label(victim_name, 52, Color.WHITE)
+	var date_lbl := _make_label(victim_date, 32, Color(0.8, 0.8, 0.8, 1.0))
 	_content_box.add_child(name_lbl)
 	_content_box.add_child(date_lbl)
-	_content_box.add_child(spacer)
-	_content_box.add_child(prompt_lbl)
-	_content_box.add_child(btn_row)
-
-	var fade_in_tween := create_tween()
-	fade_in_tween.tween_property(_content_box, "modulate:a", 1.0, 0.45)
-	await fade_in_tween.finished
-
-	var chosen: String = await _choice_made
-
-	var fade_out_tween := create_tween()
-	fade_out_tween.tween_property(_content_box, "modulate:a", 0.0, 0.3)
-	await fade_out_tween.finished
-	return chosen
-
-
-func play_death_outcome(message: String, old_toll: int, new_toll: int) -> void:
-	_clear_content()
-	_frame_root.visible = true
-	_content_box.modulate = Color(1.0, 1.0, 1.0, 0.0)
-
-	var msg_lbl := _make_label(message, 38, Color.WHITE)
-	var toll_lbl := _make_label(str(old_toll), 86, Color.WHITE)
-	_content_box.add_child(msg_lbl)
-	_content_box.add_child(toll_lbl)
 
 	var in_tween := create_tween()
 	in_tween.tween_property(_content_box, "modulate:a", 1.0, 0.45)
 	await in_tween.finished
 
-	await get_tree().create_timer(1.0).timeout
+	await get_tree().create_timer(1.6).timeout
 
-	# Increment death toll on the board
+	var out_tween := create_tween()
+	out_tween.tween_property(_content_box, "modulate:a", 0.0, 0.35)
+	await out_tween.finished
+
+
+func play_death_outcome(message: String, old_toll: int, new_toll: int) -> void:
+	# Step 1: Words appear centered on the Souls Lost board
+	_clear_content()
+	_frame_root.visible = true
+	_content_box.modulate = Color(1.0, 1.0, 1.0, 0.0)
+
+	var msg_lbl := _make_label(message, 48, Color.WHITE)
+	_content_box.add_child(msg_lbl)
+
+	var in_tween := create_tween()
+	in_tween.tween_property(_content_box, "modulate:a", 1.0, 0.45)
+	await in_tween.finished
+
+	await get_tree().create_timer(1.3).timeout
+
+	var words_out := create_tween()
+	words_out.tween_property(_content_box, "modulate:a", 0.0, 0.3)
+	await words_out.finished
+
+	# Step 2: Words are REPLACED by the giant wide death toll number incrementing
+	_clear_content()
+	var toll_lbl := _make_giant_toll_label(old_toll, Color.WHITE)
+	_content_box.add_child(toll_lbl)
+
+	var toll_in := create_tween()
+	toll_in.tween_property(_content_box, "modulate:a", 1.0, 0.35)
+	await toll_in.finished
+
+	await get_tree().create_timer(0.6).timeout
+
 	toll_lbl.text = str(new_toll)
 	var flash := create_tween()
 	flash.tween_property(toll_lbl, "modulate", Color(1.0, 0.35, 0.35, 1.0), 0.12)
 	flash.tween_property(toll_lbl, "modulate", Color.WHITE, 0.35)
 	await flash.finished
 
-	await get_tree().create_timer(1.3).timeout
+	await get_tree().create_timer(1.2).timeout
 
 	var out_tween := create_tween()
 	out_tween.tween_property(_content_box, "modulate:a", 0.0, 0.35)
@@ -326,13 +325,13 @@ func play_death_outcome(message: String, old_toll: int, new_toll: int) -> void:
 
 
 func play_call_outcome(headline: String, old_toll: int, new_toll: int) -> void:
-	# Part 1: Show newspaper headline on the Souls Lost board
+	# Step 1: Newspaper headline appears centered on the Souls Lost board
 	_clear_content()
 	_frame_root.visible = true
 	_content_box.modulate = Color(1.0, 1.0, 1.0, 0.0)
 
-	var paper_header := _make_label("— DAILY CHRONICLE —", 22, Color(0.75, 0.75, 0.75, 1.0))
-	var headline_lbl := _make_label(headline, 28, Color.WHITE)
+	var paper_header := _make_label("— DAILY CHRONICLE —", 24, Color(0.75, 0.75, 0.75, 1.0))
+	var headline_lbl := _make_label(headline, 30, Color.WHITE)
 	_content_box.add_child(paper_header)
 	_content_box.add_child(headline_lbl)
 
@@ -346,13 +345,13 @@ func play_call_outcome(headline: String, old_toll: int, new_toll: int) -> void:
 	mid_out.tween_property(_content_box, "modulate:a", 0.0, 0.3)
 	await mid_out.finished
 
-	# Part 2: Count up the death toll by the headline's death count
+	# Step 2: Headline is REPLACED by the giant wide death toll counting up
 	_clear_content()
-	var toll_lbl := _make_label(str(old_toll), 92, Color.WHITE)
+	var toll_lbl := _make_giant_toll_label(old_toll, Color.WHITE)
 	_content_box.add_child(toll_lbl)
 
 	var mid_in := create_tween()
-	mid_in.tween_property(_content_box, "modulate:a", 1.0, 0.3)
+	mid_in.tween_property(_content_box, "modulate:a", 1.0, 0.35)
 	await mid_in.finished
 
 	await get_tree().create_timer(0.45).timeout
@@ -363,7 +362,7 @@ func play_call_outcome(headline: String, old_toll: int, new_toll: int) -> void:
 		toll_lbl.text = str(current)
 		await get_tree().create_timer(step_delay).timeout
 
-	await get_tree().create_timer(1.25).timeout
+	await get_tree().create_timer(1.2).timeout
 
 	var out_tween := create_tween()
 	out_tween.tween_property(_content_box, "modulate:a", 0.0, 0.35)
@@ -371,28 +370,40 @@ func play_call_outcome(headline: String, old_toll: int, new_toll: int) -> void:
 
 
 func play_victory_sequence(final_toll: int) -> void:
+	# Step 1: "It's over" appears centered on the Souls Lost board
 	_clear_content()
 	_frame_root.visible = true
 	_content_box.modulate = Color(1.0, 1.0, 1.0, 0.0)
 
-	var msg_lbl := _make_label("It's over", 48, Color.WHITE)
-	var toll_lbl := _make_label(str(final_toll), 92, Color.WHITE)
+	var msg_lbl := _make_label("It's over", 56, Color.WHITE)
 	_content_box.add_child(msg_lbl)
-	_content_box.add_child(toll_lbl)
 
 	var in_tween := create_tween()
 	in_tween.tween_property(_content_box, "modulate:a", 1.0, 0.65)
 	await in_tween.finished
 
-	await get_tree().create_timer(1.0).timeout
+	await get_tree().create_timer(1.4).timeout
 
-	# Flicker the death toll
+	var words_out := create_tween()
+	words_out.tween_property(_content_box, "modulate:a", 0.0, 0.35)
+	await words_out.finished
+
+	# Step 2: REPLACED by the giant wide death toll, which flickers and grays out
+	_clear_content()
+	var toll_lbl := _make_giant_toll_label(final_toll, Color.WHITE)
+	_content_box.add_child(toll_lbl)
+
+	var toll_in := create_tween()
+	toll_in.tween_property(_content_box, "modulate:a", 1.0, 0.45)
+	await toll_in.finished
+
+	await get_tree().create_timer(0.8).timeout
+
 	var flicker_alphas: Array[float] = [0.15, 1.0, 0.05, 0.9, 0.2, 1.0, 0.1, 0.85, 0.25, 1.0]
 	for alpha in flicker_alphas:
 		toll_lbl.modulate.a = alpha
 		await get_tree().create_timer(0.11).timeout
 
-	# Gray out the death toll's font color
 	var gray_tween := create_tween()
 	gray_tween.tween_method(
 		func(c: Color) -> void:

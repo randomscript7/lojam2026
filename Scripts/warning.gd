@@ -7,6 +7,50 @@ var _countdown_label: Label
 var _subtitle_panel: PanelContainer
 var _subtitle_label: Label
 var _subtitle_tween: Tween
+var _bottom_arrow: Control
+
+
+class BottomNavArrow extends BaseButton:
+	var _hovered: bool = false
+
+	func _ready() -> void:
+		focus_mode = Control.FOCUS_NONE
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		mouse_entered.connect(func() -> void:
+			_hovered = true
+			queue_redraw()
+		)
+		mouse_exited.connect(func() -> void:
+			_hovered = false
+			queue_redraw()
+		)
+
+	func _draw() -> void:
+		var w: float = size.x
+		var h: float = size.y
+		var pad_x: float = 16.0
+		var top_y: float = 8.0
+		var tip_y: float = h - 6.0
+		var mid_x: float = w * 0.5
+		var thickness: float = 9.0
+
+		# Very wide, shallow downward-pointing translucent chevron arrow.
+		var pts := PackedVector2Array([
+			Vector2(pad_x, top_y),
+			Vector2(mid_x, tip_y - thickness),
+			Vector2(w - pad_x, top_y),
+			Vector2(w - pad_x, top_y + thickness),
+			Vector2(mid_x, tip_y),
+			Vector2(pad_x, top_y + thickness),
+		])
+
+		var fill_alpha: float = 0.68 if _hovered else 0.34
+		var outline_alpha: float = 0.55 if _hovered else 0.28
+
+		draw_colored_polygon(pts, Color(1.0, 1.0, 1.0, fill_alpha))
+		var closed := PackedVector2Array(pts)
+		closed.append(pts[0])
+		draw_polyline(closed, Color(0.0, 0.0, 0.0, outline_alpha), 2.0, true)
 
 
 func _ready() -> void:
@@ -19,7 +63,9 @@ func _ready() -> void:
 	GameState.hide_timer_started.connect(_on_hide_timer_started)
 	GameState.hide_timer_stopped.connect(_on_hide_timer_stopped)
 	GameState.mode_changed.connect(_on_mode_changed)
+	GameState.nav_state_changed.connect(_refresh_nav_arrow)
 	_on_mode_changed(GameState.mode)
+	_refresh_nav_arrow()
 
 
 func _build_hud() -> void:
@@ -54,15 +100,15 @@ func _build_hud() -> void:
 	_countdown_label.add_theme_color_override("font_color", Color(1.0, 0.35, 0.35, 1.0))
 	_countdown_panel.add_child(_countdown_label)
 
-	# Bottom-center subtitle bar (non-blocking)
+	# Bottom-center subtitle bar positioned cleanly above the bottom navigation arrow
 	_subtitle_panel = PanelContainer.new()
 	_subtitle_panel.name = "SubtitlePanel"
 	_subtitle_panel.anchor_left = 0.15
 	_subtitle_panel.anchor_right = 0.85
 	_subtitle_panel.anchor_top = 1.0
 	_subtitle_panel.anchor_bottom = 1.0
-	_subtitle_panel.offset_top = -94.0
-	_subtitle_panel.offset_bottom = -28.0
+	_subtitle_panel.offset_top = -126.0
+	_subtitle_panel.offset_bottom = -64.0
 	_subtitle_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_subtitle_panel.visible = false
 
@@ -82,6 +128,22 @@ func _build_hud() -> void:
 	_subtitle_label.add_theme_color_override("font_color", Color.WHITE)
 	_subtitle_panel.add_child(_subtitle_label)
 
+	# Translucent very wide bottom navigation arrow
+	var arrow := BottomNavArrow.new()
+	arrow.name = "BottomNavArrow"
+	arrow.anchor_left = 0.5
+	arrow.anchor_right = 0.5
+	arrow.anchor_top = 1.0
+	arrow.anchor_bottom = 1.0
+	arrow.offset_left = -290.0
+	arrow.offset_right = 290.0
+	arrow.offset_top = -54.0
+	arrow.offset_bottom = -6.0
+	arrow.visible = false
+	arrow.pressed.connect(func() -> void: GameState.on_bottom_arrow_pressed())
+	add_child(arrow)
+	_bottom_arrow = arrow
+
 
 func _process(_delta: float) -> void:
 	if _countdown_panel.visible and GameState.is_hide_timer_active():
@@ -93,6 +155,11 @@ func _process(_delta: float) -> void:
 			_countdown_label.modulate = Color(1.0, pulse * 0.4, pulse * 0.4, 1.0)
 		else:
 			_countdown_label.modulate = Color.WHITE
+
+
+func _refresh_nav_arrow() -> void:
+	if _bottom_arrow:
+		_bottom_arrow.visible = GameState.can_show_nav_arrow()
 
 
 func _on_hide_timer_started(_total_seconds: float) -> void:
@@ -110,6 +177,7 @@ func _on_mode_changed(new_mode: int) -> void:
 		_subtitle_panel.visible = false
 		if _subtitle_tween and _subtitle_tween.is_running():
 			_subtitle_tween.kill()
+	_refresh_nav_arrow()
 
 
 func _on_subtitle_requested(text: String, duration: float) -> void:

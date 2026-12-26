@@ -42,35 +42,31 @@ func _on_input_event(_viewport, event: InputEvent, shape_idx: int) -> void:
 				GameState.show_subtitle("It's of no use to me.", 2.2)
 				return
 			if not GameState.floor_opened:
-				_move_camera(floor_mark)
+				GameState.navigate_to_view("floor", floor_mark.global_position, duration)
 			elif GameState.screwdriver_state == GameState.ItemState.UNFOUND:
-				_move_camera(open_floor_marker)
+				GameState.navigate_to_view("floor", open_floor_marker.global_position, duration)
 			else:
-				_move_camera(open_floor_screw_less_mark)
+				GameState.navigate_to_view("floor", open_floor_screw_less_mark.global_position, duration)
 
 		vent_collision:
 			if GameState.current_level >= 3:
 				GameState.show_subtitle("It's of no use to me.", 2.2)
 				return
 			if not GameState.vent_opened:
-				_move_camera(vent_mark)
-			elif GameState.lockpick_state == GameState.ItemState.UNFOUND:
-				_move_camera(open_vent_mark)
+				GameState.navigate_to_view("vent", vent_mark.global_position, duration)
+			elif GameState.key_state == GameState.ItemState.UNFOUND:
+				GameState.navigate_to_view("vent", open_vent_mark.global_position, duration)
 			else:
-				_move_camera(open_vent_keyless_mark)
+				GameState.navigate_to_view("vent", open_vent_keyless_mark.global_position, duration)
 
 		plaque_collision:
-			_move_camera(plaque_mark)
+			GameState.navigate_to_view("plaque", plaque_mark.global_position, duration)
 
 		door_collision:
-			_move_camera(door_way_mark)
+			GameState.navigate_to_view("doorway", door_way_mark.global_position, duration)
 
 		phone_collision:
 			GameState.request_phone_prompt()
 
 		bed_collision:
 			GameState.interact_with_bed()
-
-
-func _move_camera(mark: Marker2D) -> void:
-	get_tree().call_group("camera", "go_to", mark.global_position, duration)

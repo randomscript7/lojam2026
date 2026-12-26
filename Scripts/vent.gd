@@ -23,14 +23,10 @@ func _on_input_event(_viewport, event: InputEvent, shape_idx: int) -> void:
 	var clicked: Node = shape_owner_get_owner(owner_id)
 
 	if clicked == cell_move_v:
-		_move_camera(cell_mark)
+		GameState.navigate_to_view("cell", cell_mark.global_position, duration)
 	elif clicked == bolt_collision and not GameState.vent_opened:
 		if GameState.current_level == 2 and GameState.is_holding_screwdriver():
 			GameState.trigger_vent_open()
-			_move_camera(open_vent_mark)
+			GameState.navigate_to_view("vent", open_vent_mark.global_position, duration)
 		else:
 			GameState.show_subtitle("It's bolted shut. I need something to unscrew it.", 2.4)
-
-
-func _move_camera(mark: Marker2D) -> void:
-	get_tree().call_group("camera", "go_to", mark.global_position, duration)

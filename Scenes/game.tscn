@@ -154,7 +154,7 @@ position = Vector2(-677, 3)
 scale = Vector2(5.05, 3.77)
 texture = ExtResource("7_7t8sx")
 
-[node name="DoorWayMark" type="Marker2D" parent="Areas/Doorway" unique_id=695448252]
+[node name="DoorWayMark" type="Marker2D" parent="Areas/Doorway" unique_id=695448252 groups=["DoorWayMark"]]
 unique_name_in_owner = true
 position = Vector2(-682, 3)
 
