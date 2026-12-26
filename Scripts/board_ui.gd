@@ -23,7 +23,7 @@ func _ready() -> void:
 
 
 func _build_ui() -> void:
-	# Exact pixel-counted inner black screen bounds of SoulsLost2.png on 1152x648:
+	# Exact pixel-counted inner black screen bounds of souls-lost.png on 1152x648:
 	# x = [0.2013 .. 0.8438] (center 0.5225), y = [0.3400 .. 0.7867] (center 0.5633).
 	_frame_root = Control.new()
 	_frame_root.name = "BoardFrame"
