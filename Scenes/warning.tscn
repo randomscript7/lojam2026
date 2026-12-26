@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://dsfvbhkiea5j6"]
+
+[ext_resource type="Script" uid="uid://3n4xdb5wmrqs" path="res://Scripts/warning.gd" id="1_k7nv6"]
+
+[node name="Warning" type="CanvasLayer" unique_id=296804685]
+layer = 15
+script = ExtResource("1_k7nv6")

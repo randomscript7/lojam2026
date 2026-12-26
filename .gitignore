@@ -1,1 +1,19 @@
+# Godot 4+ specific ignores
+.godot/
+
+# Godot MCP server
+addons/godot_ai/
+
+# Godot-specific ignores
+*.translation
+
+# Imported textures and samples are inside .godot/, keep .import files tracked
+# Export artifacts
+export_presets.cfg
+export/
+
+# Temporary / local files
 work
+*.tmp
+.DS_Store
+Thumbs.db
