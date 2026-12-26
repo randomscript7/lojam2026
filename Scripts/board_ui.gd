@@ -413,7 +413,13 @@ func play_call_outcome(headline: String, old_toll: int, new_toll: int) -> void:
 	for current in range(old_toll + 1, new_toll + 1):
 		toll_lbl.text = str(current)
 		toll_lbl.set_deferred("pivot_offset", toll_lbl.get_combined_minimum_size() * 0.5)
+		toll_lbl.modulate = Color(1.0, 0.35, 0.35, 1.0)
 		await get_tree().create_timer(step_delay).timeout
+
+	var flash := create_tween()
+	flash.tween_property(toll_lbl, "modulate", Color(1.0, 0.35, 0.35, 1.0), 0.12)
+	flash.tween_property(toll_lbl, "modulate", Color.WHITE, 0.35)
+	await flash.finished
 
 	await get_tree().create_timer(1.2).timeout
 
