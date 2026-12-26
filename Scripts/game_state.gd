@@ -43,11 +43,14 @@ var input_locked: bool = true
 var is_sequence_running: bool = false
 var phone_prompt_open: bool = false
 var phone_ringing: bool = false
+var call_refused: bool = false
 
 var hide_timer: Timer
 var music_loop_timer: Timer
 var _music_player: AudioStreamPlayer
 var _ringtone_player: AudioStreamPlayer
+var _wood_rip_player: AudioStreamPlayer
+var _metal_screech_player: AudioStreamPlayer
 var _music_active: bool = false
 
 var _screwdriver_icon: AtlasTexture
@@ -96,6 +99,28 @@ func register_ringtone_player(player: AudioStreamPlayer) -> void:
 	_ringtone_player = player
 	if _ringtone_player:
 		_ringtone_player.finished.connect(_on_ringtone_finished)
+
+
+func register_sfx_players(wood_rip: AudioStreamPlayer, metal_screech: AudioStreamPlayer) -> void:
+	_wood_rip_player = wood_rip
+	_metal_screech_player = metal_screech
+
+
+func play_wood_rip() -> void:
+	if _wood_rip_player:
+		_wood_rip_player.play()
+
+
+func play_metal_screech() -> void:
+	if _metal_screech_player:
+		_metal_screech_player.play()
+
+
+func stop_sfx() -> void:
+	if _wood_rip_player and _wood_rip_player.playing:
+		_wood_rip_player.stop()
+	if _metal_screech_player and _metal_screech_player.playing:
+		_metal_screech_player.stop()
 
 
 func start_ringtone() -> void:
@@ -210,7 +235,9 @@ func can_show_nav_arrow() -> bool:
 func reset_full_run(reset_death_toll: bool = false) -> void:
 	stop_hide_timer()
 	stop_ringtone()
+	stop_sfx()
 	phone_prompt_open = false
+	call_refused = false
 	current_level = 1
 	floor_opened = false
 	vent_opened = false
@@ -229,6 +256,7 @@ func prepare_level_state(level: int) -> void:
 	stop_hide_timer()
 	stop_ringtone()
 	phone_prompt_open = false
+	call_refused = false
 	current_level = clampi(level, 1, 3)
 	match current_level:
 		1:
@@ -383,6 +411,7 @@ func trigger_floor_break() -> void:
 	if floor_opened or current_level != 1:
 		return
 	floor_opened = true
+	play_wood_rip()
 	start_hide_timer()
 
 
@@ -400,6 +429,7 @@ func trigger_vent_open() -> void:
 	vent_opened = true
 	screwdriver_state = ItemState.USED
 	inventory_changed.emit()
+	play_metal_screech()
 	start_hide_timer()
 
 
@@ -453,6 +483,9 @@ func interact_with_bed() -> void:
 func request_phone_prompt() -> void:
 	if input_locked or mode != Mode.PLAYING or is_sequence_running or phone_prompt_open:
 		return
+	if call_refused:
+		show_subtitle("The line's dead.", 2.2)
+		return
 	stop_ringtone()
 	phone_prompt_open = true
 	set_hide_timer_paused(true)
@@ -466,6 +499,7 @@ func resolve_phone_prompt(choice: String) -> void:
 	if choice == "call":
 		trigger_call_in(true)
 	else:
+		call_refused = true
 		set_hide_timer_paused(false)
 		# Music starts once the player refuses the call and enters gameplay.
 		start_music()
